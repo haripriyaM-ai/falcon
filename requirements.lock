@@ -1,0 +1,18 @@
+# Pinned dependencies for Falcon (TRD §2)
+fastapi==0.128.0
+httpx==0.28.1
+joblib==1.6.0
+mypy==2.4.0
+networkx==3.6.1
+numpy==2.5.1
+packaging==25.0
+pandas==3.0.3
+pydantic==2.11.7
+pytest==7.4.0
+rapidfuzz==3.14.6
+respx==0.23.1
+ruff==0.17.2
+scikit-learn==1.9.1
+sqlalchemy==2.0.46
+typer==0.25.0
+uvicorn==0.40.0

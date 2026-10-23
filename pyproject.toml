@@ -1,0 +1,75 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "falcon"
+version = "0.1.0"
+description = "A Predictive Framework for Detecting Hallucinated Software Dependencies in LLM-Assisted Code Generation"
+readme = "PRD.md"
+requires-python = ">=3.11"
+license = {text = "Proprietary"}
+dependencies = [
+    "typer>=0.12.0",
+    "httpx>=0.27.0",
+    "pydantic>=2.0.0",
+    "sqlalchemy>=2.0.0",
+    "fastapi>=0.110.0",
+    "uvicorn>=0.30.0",
+    "packaging>=24.0",
+]
+
+[project.optional-dependencies]
+ml = [
+    "scikit-learn>=1.4.0",
+    "pandas>=2.2.0",
+    "numpy>=1.26.0",
+    "joblib>=1.3.0",
+    "rapidfuzz>=3.8.0",
+    "networkx>=3.2.0",
+]
+embeddings = [
+    "sentence-transformers>=2.5.0",
+]
+dev = [
+    "pytest>=7.4.0",
+    "respx>=0.21.0",
+    "ruff>=0.4.0",
+    "mypy>=1.9.0",
+]
+
+[project.scripts]
+falcon = "falcon.cli.main:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = []
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+
+[[tool.mypy.overrides]]
+module = [
+    "falcon.domain.*",
+    "falcon.pipeline",
+    "falcon.fusion",
+]
+strict = true
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+addopts = "-m 'not live'"
+testpaths = ["tests"]
+markers = [
+    "live: marks tests as live network tests (deselect with -m 'not live')",
+]

@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy import Engine
 
+from falcon.domain.errors import InternalError
 from falcon.storage.models import (
     CheckRequestRow,
     DatasetSampleRow,
@@ -931,3 +932,43 @@ class WatchlistRepository:
             row_id = cursor.lastrowid
             conn.connection.commit()
             return WatchlistAlertRow(row_id, watchlist_id, verdict_id, created_at)
+
+
+def activate_model(engine: Engine, model_type: str, model_id: int) -> None:
+    """Activate a model version in a single atomic transaction (P1-T4, BACKEND_SCHEMA §2.4)."""
+    now_iso = _now_utc()
+    with engine.connect() as conn:
+        cursor = conn.connection.cursor()
+        # Check target exists and matches model_type
+        cursor.execute(
+            "SELECT id FROM model_versions WHERE id = ? AND model_type = ?",
+            (model_id, model_type),
+        )
+        if cursor.fetchone() is None:
+            raise InternalError(f"Model version {model_id} of type {model_type} not found")
+
+        # Atomic deactivate then activate
+        cursor.execute(
+            "UPDATE model_versions SET is_active = 0 WHERE model_type = ?",
+            (model_type,),
+        )
+        cursor.execute(
+            "UPDATE model_versions SET is_active = 1, activated_at = ? WHERE id = ?",
+            (now_iso, model_id),
+        )
+        conn.connection.commit()
+
+
+def activate_fusion(engine: Engine, fusion_id: int) -> None:
+    """Activate a fusion config in a single atomic transaction (P1-T4, BACKEND_SCHEMA §2.5)."""
+    with engine.connect() as conn:
+        cursor = conn.connection.cursor()
+        cursor.execute("SELECT id FROM fusion_configs WHERE id = ?", (fusion_id,))
+        if cursor.fetchone() is None:
+            raise InternalError(f"Fusion config {fusion_id} not found")
+
+        # Atomic deactivate then activate
+        cursor.execute("UPDATE fusion_configs SET is_active = 0")
+        cursor.execute("UPDATE fusion_configs SET is_active = 1 WHERE id = ?", (fusion_id,))
+        conn.connection.commit()
+

@@ -19,6 +19,8 @@ from falcon.storage.repositories import (
     RegistryCacheRepository,
     VerdictsRepository,
     WatchlistRepository,
+    activate_fusion,
+    activate_model,
 )
 
 
@@ -230,3 +232,75 @@ def test_repositories_crud(tmp_path: Path) -> None:
         created_at="2026-10-23T02:00:00Z",
     )
     assert alert.watchlist_id == w_entry.id
+
+
+def test_activation_helpers(tmp_path: Path) -> None:
+    """Verifies atomic model and fusion activation (P1-T4)."""
+    db_file = tmp_path / "activation.db"
+    engine = get_engine(db_file)
+    run_migrations(engine)
+
+    snap_repo = DatasetSnapshotsRepository(engine)
+    snap = snap_repo.create("snap-1", 10, "f" * 64, 42, "{}")
+
+    model_repo = ModelVersionsRepository(engine)
+    m1 = model_repo.create(
+        model_type="A",
+        version="v1",
+        variant="A0",
+        ecosystems_json='["pypi"]',
+        dataset_snapshot_id=snap.id,
+        artifact_dir="dir1",
+        artifact_sha256="1" * 64,
+        feature_spec_sha256="1" * 64,
+        seed=42,
+        metrics_json="{}",
+    )
+    m2 = model_repo.create(
+        model_type="A",
+        version="v2",
+        variant="A1",
+        ecosystems_json='["pypi"]',
+        dataset_snapshot_id=snap.id,
+        artifact_dir="dir2",
+        artifact_sha256="2" * 64,
+        feature_spec_sha256="2" * 64,
+        seed=42,
+        metrics_json="{}",
+    )
+
+    # Initially none active
+    assert model_repo.get_active("A") is None
+
+    # Activate m1
+    activate_model(engine, "A", m1.id)
+    active = model_repo.get_active("A")
+    assert active is not None and active.id == m1.id and active.is_active == 1
+
+    # Activate m2 -> m1 deactivated, m2 active atomically
+    activate_model(engine, "A", m2.id)
+    active2 = model_repo.get_active("A")
+    assert active2 is not None and active2.id == m2.id
+    m1_updated = model_repo.get_by_id(m1.id)
+    assert m1_updated is not None and m1_updated.is_active == 0
+
+    # Fusion activation
+    fusion_repo = FusionConfigsRepository(engine)
+    fc2 = fusion_repo.create(
+        version=2,
+        a_review=0.45,
+        a_high=0.75,
+        b_review=0.90,
+        b_high=0.95,
+        max_missing_fraction=0.4,
+        origin="manual",
+    )
+    assert fc2.is_active == 0
+
+    activate_fusion(engine, fc2.id)
+    active_fc = fusion_repo.get_active()
+    assert active_fc is not None and active_fc.id == fc2.id
+    fc1 = fusion_repo.get_by_version(1)
+    assert fc1 is not None and fc1.is_active == 0
+
+

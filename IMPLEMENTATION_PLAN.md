@@ -71,11 +71,11 @@ Parallelism allowed: P5 alongside P3/P4; P7 alongside P8; P11 any time after P4.
 **Goal:** the database of `BACKEND_SCHEMA.md` exists, constrained, and accessible through repositories.
 **Depends on:** P0.
 
-- [ ] **P1-T1** `storage/db.py`: engine factory applying the pragmas of BACKEND_SCHEMA §1.1, JSON self-check, migration runner (A29) writing `schema_version`.
-- [ ] **P1-T2** `migrations/001_init.sql` (all DDL, order per §8.1) and `002_seed_defaults.sql` (§8.2).
-- [ ] **P1-T3** `storage/repositories.py`: dataclass-returning repositories for every table (create/read; update only where the schema allows: `is_active`, watchlist status fields, cache upsert, package upsert).
-- [ ] **P1-T4** Activation helpers: `activate_model(type, id)` and `activate_fusion(id)` in one transaction (deactivate then activate).
-- [ ] **P1-T5** Query helpers for BACKEND_SCHEMA §9.1–§9.7.
+- [x] **P1-T1** `storage/db.py`: engine factory applying the pragmas of BACKEND_SCHEMA §1.1, JSON self-check, migration runner (A29) writing `schema_version`.
+- [x] **P1-T2** `migrations/001_init.sql` (all DDL, order per §8.1) and `002_seed_defaults.sql` (§8.2).
+- [x] **P1-T3** `storage/repositories.py`: dataclass-returning repositories for every table (create/read; update only where the schema allows: `is_active`, watchlist status fields, cache upsert, package upsert).
+- [x] **P1-T4** Activation helpers: `activate_model(type, id)` and `activate_fusion(id)` in one transaction (deactivate then activate).
+- [x] **P1-T5** Query helpers for BACKEND_SCHEMA §9.1–§9.7.
 
 **Tests (unit, in-memory/tmp SQLite):**
 - migrations apply once, second run is a no-op;

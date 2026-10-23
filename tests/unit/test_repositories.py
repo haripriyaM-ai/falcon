@@ -1,0 +1,232 @@
+"""Tests for database repositories.
+
+Verifies BACKEND_SCHEMA §2, §3, §4, §5 and IMPLEMENTATION_PLAN P1-T3.
+"""
+from pathlib import Path
+
+from falcon.storage.db import get_engine, run_migrations
+from falcon.storage.repositories import (
+    CheckRequestsRepository,
+    DatasetSamplesRepository,
+    DatasetSnapshotsRepository,
+    FeedbackRepository,
+    FusionConfigsRepository,
+    LLMSourcesRepository,
+    ModelVersionsRepository,
+    PackagesRepository,
+    ProbeObservationsRepository,
+    ProbeRunsRepository,
+    RegistryCacheRepository,
+    VerdictsRepository,
+    WatchlistRepository,
+)
+
+
+def test_repositories_crud(tmp_path: Path) -> None:
+    """Verifies dataclass-returning repositories for every table."""
+    db_file = tmp_path / "repo_crud.db"
+    engine = get_engine(db_file)
+    run_migrations(engine)
+
+    # 1. LLM Sources
+    llm_repo = LLMSourcesRepository(engine)
+    src = llm_repo.create(
+        name="local-open-1",
+        kind="open_source",
+        model_id="deepseek-coder",
+        base_url="http://127.0.0.1:11434/v1",
+        provider="local",
+    )
+    assert src.id is not None
+    assert src.name == "local-open-1"
+    assert llm_repo.get_by_name("local-open-1") == src
+    assert len(llm_repo.list_all()) == 1
+
+    # 2. Dataset Snapshots
+    snap_repo = DatasetSnapshotsRepository(engine)
+    snap = snap_repo.create(
+        name="snap-2026-10-23",
+        row_count=100,
+        sha256="a" * 64,
+        split_seed=42,
+        config_json='{"split":{"train":0.7}}',
+    )
+    assert snap.id is not None
+    assert snap_repo.get_by_name("snap-2026-10-23") == snap
+
+    # 3. Dataset Samples
+    sample_repo = DatasetSamplesRepository(engine)
+    sample = sample_repo.create(
+        snapshot_id=snap.id,
+        role="A",
+        ecosystem="pypi",
+        normalized_name="fast-date-utils",
+        group_key="fastdateutils",
+        label=1,
+        source_kind="probe",
+        split="train",
+        source_llm_id=src.id,
+    )
+    assert sample.id is not None
+    samples = sample_repo.get_by_snapshot(snap.id)
+    assert len(samples) == 1
+    assert samples[0].normalized_name == "fast-date-utils"
+
+    # 4. Model Versions
+    model_repo = ModelVersionsRepository(engine)
+    m_v1 = model_repo.create(
+        model_type="A",
+        version="2026-10-23-001",
+        variant="A0",
+        ecosystems_json='["pypi"]',
+        dataset_snapshot_id=snap.id,
+        artifact_dir="models/a/2026-10-23-001",
+        artifact_sha256="b" * 64,
+        feature_spec_sha256="c" * 64,
+        seed=42,
+        metrics_json='{"validation":{}}',
+    )
+    assert m_v1.id is not None
+    assert m_v1.is_active == 0
+    assert model_repo.get_by_id(m_v1.id) == m_v1
+
+    # 5. Fusion Configs
+    fusion_repo = FusionConfigsRepository(engine)
+    # 002 already seeded active fusion config v1
+    active_fc = fusion_repo.get_active()
+    assert active_fc is not None
+    assert active_fc.version == 1
+
+    # 6. Packages, Maintainers, Dependencies
+    pkg_repo = PackagesRepository(engine)
+    pkg = pkg_repo.upsert(
+        ecosystem="pypi",
+        name="requests",
+        first_release_at="2011-02-14T00:00:00Z",
+        latest_release_at="2026-01-01T00:00:00Z",
+        release_count=45,
+        downloads_last_month=15000000,
+        dependents_count=None,
+        summary="HTTP for Humans",
+        has_repo_url=1,
+        payload_truncated=0,
+    )
+    assert pkg.id is not None
+    assert pkg_repo.get_by_name("pypi", "requests") == pkg
+
+    # Upsert maintainers & dependencies
+    pkg_repo.set_maintainers(pkg.id, "pypi", ["kennethreitz", "nateprewitt"])
+    assert set(pkg_repo.get_maintainers(pkg.id)) == {"kennethreitz", "nateprewitt"}
+
+    pkg_repo.set_dependencies(pkg.id, ["urllib3", "certifi", "idna"])
+    assert set(pkg_repo.get_dependencies(pkg.id)) == {"urllib3", "certifi", "idna"}
+
+    # 7. Registry Cache
+    cache_repo = RegistryCacheRepository(engine)
+    cached = cache_repo.upsert(
+        ecosystem="pypi",
+        normalized_name="requests",
+        resolution="resolves",
+        package_id=pkg.id,
+        http_status=200,
+        fetched_at="2026-10-23T00:00:00Z",
+        expires_at="2026-10-24T00:00:00Z",
+    )
+    assert cached.resolution == "resolves"
+    assert cache_repo.get("pypi", "requests", now_iso="2026-10-23T12:00:00Z") is not None
+    assert cache_repo.get("pypi", "requests", now_iso="2026-10-25T00:00:00Z") is None
+
+    # 8. Check Requests, Verdicts, Feedback
+    chk_repo = CheckRequestsRepository(engine)
+    chk = chk_repo.create(
+        source="cli",
+        raw_identifier="Requests",
+        ecosystem="pypi",
+        normalized_name="requests",
+        status="ok",
+        latency_ms=120,
+        from_cache=0,
+    )
+    assert chk.id is not None
+
+    verdict_repo = VerdictsRepository(engine)
+    verdict = verdict_repo.create(
+        check_request_id=chk.id,
+        ecosystem="pypi",
+        normalized_name="requests",
+        resolution="resolves",
+        tier="LOW",
+        category="NO_ANOMALY_SIGNALS",
+        score=0.1,
+        missing_fraction=0.0,
+        model_version_id=m_v1.id,
+        fusion_config_id=active_fc.id,
+        package_id=pkg.id,
+        watchlisted=0,
+        evidence_json='[{"code":"REGISTRY_RESOLVES","message":"OK"}]',
+        explanation="Package resolves normally",
+    )
+    assert verdict.id is not None
+    assert verdict_repo.get_by_id(verdict.id) == verdict
+
+    fb_repo = FeedbackRepository(engine)
+    fb = fb_repo.create(
+        verdict_id=verdict.id,
+        action="installed",
+        source="cli",
+        note="Installed successfully",
+    )
+    assert fb.id is not None
+    assert len(fb_repo.get_by_verdict_id(verdict.id)) == 1
+
+    # 9. Probe Runs and Observations
+    pr_repo = ProbeRunsRepository(engine)
+    pr = pr_repo.create(
+        llm_source_id=src.id,
+        ecosystem="pypi",
+        prompts_file="prompts_pypi.jsonl",
+        prompts_sha256="d" * 64,
+        temperature=0.7,
+        status="running",
+    )
+    assert pr.id is not None
+
+    obs_repo = ProbeObservationsRepository(engine)
+    obs = obs_repo.create(
+        probe_run_id=pr.id,
+        prompt_id="prompt-1",
+        prompt_category="web",
+        response_sha256="e" * 64,
+        raw_identifier="fast-date-utils",
+        normalized_name="fast-date-utils",
+        ecosystem="pypi",
+        resolution_at_probe="not_found",
+        observed_at="2026-10-23T01:00:00Z",
+    )
+    assert obs.id is not None
+
+    pr_repo.update_progress(
+        pr.id,
+        attempted=1,
+        succeeded=1,
+        status="completed",
+        finished_at="2026-10-23T01:05:00Z",
+    )
+
+    # 10. Watchlist and Alerts
+    watch_repo = WatchlistRepository(engine)
+    w_entry = watch_repo.upsert_watching(
+        ecosystem="pypi",
+        normalized_name="fast-date-utils",
+        observed_at="2026-10-23T01:00:00Z",
+        run_count=2,
+        source_llm_count=1,
+    )
+    assert w_entry.status == "watching"
+
+    alert = watch_repo.create_alert(
+        watchlist_id=w_entry.id,
+        verdict_id=verdict.id,
+        created_at="2026-10-23T02:00:00Z",
+    )
+    assert alert.watchlist_id == w_entry.id

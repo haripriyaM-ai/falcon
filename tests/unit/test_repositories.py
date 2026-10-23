@@ -1,10 +1,20 @@
-"""Tests for database repositories.
+"""Tests for database repositories, activation helpers, and query patterns.
 
-Verifies BACKEND_SCHEMA §2, §3, §4, §5 and IMPLEMENTATION_PLAN P1-T3.
+Verifies BACKEND_SCHEMA §2, §3, §4, §5, §9 and IMPLEMENTATION_PLAN P1-T3, P1-T4, P1-T5.
 """
 from pathlib import Path
 
 from falcon.storage.db import get_engine, run_migrations
+from falcon.storage.queries import (
+    check_split_leakage,
+    find_watchlist_promotion_candidates,
+    get_active_fusion_config_id,
+    get_active_model_id,
+    get_maintainer_history,
+    get_recheck_candidates,
+    lookup_pipeline_watchlist,
+    read_registry_cache,
+)
 from falcon.storage.repositories import (
     CheckRequestsRepository,
     DatasetSamplesRepository,
@@ -302,5 +312,101 @@ def test_activation_helpers(tmp_path: Path) -> None:
     assert active_fc is not None and active_fc.id == fc2.id
     fc1 = fusion_repo.get_by_version(1)
     assert fc1 is not None and fc1.is_active == 0
+
+
+def test_query_helpers(tmp_path: Path) -> None:
+    """Verifies query helpers for BACKEND_SCHEMA §9.1–§9.7 (P1-T5)."""
+    db_file = tmp_path / "queries.db"
+    engine = get_engine(db_file)
+    run_migrations(engine)
+
+    # §9.4 Active artefacts helper
+    assert get_active_model_id(engine, "A") is None
+    assert get_active_fusion_config_id(engine) == 1
+
+    # §9.1 Watchlist promotion query
+    llm_repo = LLMSourcesRepository(engine)
+    s1 = llm_repo.create("llm-1", "open_source", "m1")
+    s2 = llm_repo.create("llm-2", "commercial", "m2")
+
+    pr_repo = ProbeRunsRepository(engine)
+    r1 = pr_repo.create(s1.id, "pypi", "p.jsonl", "0" * 64, 0.7, status="completed")
+    r2 = pr_repo.create(s2.id, "pypi", "p.jsonl", "0" * 64, 0.7, status="completed")
+
+    obs_repo = ProbeObservationsRepository(engine)
+    # pkg1: not_found in 2 distinct runs
+    obs_repo.create(
+        r1.id, "p1", "web", "1" * 64, "pkg1", "pkg1", "pypi", "not_found", "2026-10-23T01:00:00Z"
+    )
+    obs_repo.create(
+        r2.id, "p2", "web", "2" * 64, "pkg1", "pkg1", "pypi", "not_found", "2026-10-23T02:00:00Z"
+    )
+    # pkg2: not_found in only 1 run
+    obs_repo.create(
+        r1.id, "p3", "web", "3" * 64, "pkg2", "pkg2", "pypi", "not_found", "2026-10-23T01:00:00Z"
+    )
+
+    candidates = find_watchlist_promotion_candidates(engine, k=2)
+    assert len(candidates) == 1
+    assert candidates[0]["normalized_name"] == "pkg1"
+    assert candidates[0]["run_count"] == 2
+    assert candidates[0]["source_llm_count"] == 2
+
+    # §9.2 Recheck candidates
+    watch_repo = WatchlistRepository(engine)
+    w1 = watch_repo.upsert_watching("pypi", "pkg1", "2026-10-23T01:00:00Z", 2, 2)
+    rechecks = get_recheck_candidates(engine)
+    assert len(rechecks) == 1
+    assert rechecks[0].id == w1.id
+
+    # §9.3 Leakage check
+    snap_repo = DatasetSnapshotsRepository(engine)
+    snap = snap_repo.create("snap-leakage", 10, "9" * 64, 42, "{}")
+    sample_repo = DatasetSamplesRepository(engine)
+
+    # Valid non-leaking split
+    sample_repo.create(snap.id, "A", "pypi", "foo-bar", "foobar", 1, "probe", "train")
+    sample_repo.create(snap.id, "A", "pypi", "other", "other", 0, "n2_popular", "val")
+    leakage = check_split_leakage(engine, snap.id)
+    assert len(leakage) == 0
+
+    # Introduce leakage: same group_key in test split
+    sample_repo.create(snap.id, "A", "pypi", "foo_bar", "foobar", 1, "probe", "test")
+    leakage2 = check_split_leakage(engine, snap.id)
+    assert len(leakage2) == 1
+    assert leakage2[0]["group_key"] == "foobar"
+
+    # §9.5 Watchlist lookup in pipeline
+    lookup = lookup_pipeline_watchlist(engine, "pypi", "pkg1")
+    assert lookup is not None
+    assert lookup.id == w1.id
+    assert lookup.status == "watching"
+    assert lookup_pipeline_watchlist(engine, "pypi", "non-existent") is None
+
+    # §9.6 Maintainer history
+    pkg_repo = PackagesRepository(engine)
+    p1 = pkg_repo.upsert("pypi", "pkg-a", first_release_at="2020-01-01T00:00:00Z")
+    p2 = pkg_repo.upsert("pypi", "pkg-b", first_release_at="2022-01-01T00:00:00Z")
+    p3 = pkg_repo.upsert("pypi", "pkg-c", first_release_at="2024-01-01T00:00:00Z")
+
+    # Maintainer 'alice' maintains p1 and p2; 'bob' maintains p1 and p3
+    pkg_repo.set_maintainers(p1.id, "pypi", ["alice", "bob"])
+    pkg_repo.set_maintainers(p2.id, "pypi", ["alice"])
+    pkg_repo.set_maintainers(p3.id, "pypi", ["bob"])
+
+    other_count, release_dates = get_maintainer_history(engine, p1.id)
+    assert other_count == 2  # p2 and p3
+    assert len(release_dates) == 2
+
+    # §9.7 Cache read
+    cache_repo = RegistryCacheRepository(engine)
+    cache_repo.upsert(
+        "pypi", "pkg-a", "resolves", p1.id, 200, "2026-10-23T00:00:00Z", "2026-10-24T00:00:00Z"
+    )
+    hit = read_registry_cache(engine, "pypi", "pkg-a", now_iso="2026-10-23T12:00:00Z")
+    assert hit is not None and hit.resolution == "resolves"
+    miss = read_registry_cache(engine, "pypi", "pkg-a", now_iso="2026-10-25T00:00:00Z")
+    assert miss is None
+
 
 

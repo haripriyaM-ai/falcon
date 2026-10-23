@@ -56,11 +56,11 @@ Parallelism allowed: P5 alongside P3/P4; P7 alongside P8; P11 any time after P4.
 **Goal:** empty but runnable project skeleton.
 **Depends on:** –
 
-- [ ] **P0-T1** Create the layout of TRD §3; `pyproject.toml` with extras `[ml]`, `[embeddings]`, `[dev]`; console script `falcon = falcon.cli.main:app`; pin versions in a lock file (TRD §2).
-- [ ] **P0-T2** `config.py`: load `falcon.toml` + `FALCON_*` env overrides for every key in TRD §16; commit `falcon.toml.example`.
-- [ ] **P0-T3** `domain/types.py`, `domain/errors.py` exactly as TRD §4.
-- [ ] **P0-T4** JSON-line logging to `./var/falcon.log` (TRD §14); never log secrets or bodies.
-- [ ] **P0-T5** `ruff`, `mypy`, `pytest` config; `@pytest.mark.live` marker skipped by default; empty `tests/{unit,integration,fixtures}`.
+- [x] **P0-T1** Create the layout of TRD §3; `pyproject.toml` with extras `[ml]`, `[embeddings]`, `[dev]`; console script `falcon = falcon.cli.main:app`; pin versions in a lock file (TRD §2).
+- [x] **P0-T2** `config.py`: load `falcon.toml` + `FALCON_*` env overrides for every key in TRD §16; commit `falcon.toml.example`.
+- [x] **P0-T3** `domain/types.py`, `domain/errors.py` exactly as TRD §4.
+- [x] **P0-T4** JSON-line logging to `./var/falcon.log` (TRD §14); never log secrets or bodies.
+- [x] **P0-T5** `ruff`, `mypy`, `pytest` config; `@pytest.mark.live` marker skipped by default; empty `tests/{unit,integration,fixtures}`.
 
 **Tests:** config precedence (file < env); `falcon --help` runs.
 **Done when:** gates pass on the empty skeleton; `falcon --help` lists no commands that do not exist yet.

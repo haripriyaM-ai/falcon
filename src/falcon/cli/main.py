@@ -1,8 +1,14 @@
 """Falcon CLI main entry point."""
+from __future__ import annotations
+
+import logging
 from pathlib import Path
 from typing import Optional
 
 import typer
+
+from falcon.config import load_config
+from falcon.logging import setup_logging
 
 app = typer.Typer(
     name="falcon",
@@ -27,7 +33,9 @@ def main(
     ),
 ) -> None:
     """Falcon: Detecting Hallucinated Software Dependencies in LLM-Assisted Code Generation."""
-    pass
+    _ = load_config(config_path=config)
+    log_level = logging.DEBUG if verbose else logging.INFO
+    setup_logging(log_file="./var/falcon.log", level=log_level)
 
 
 if __name__ == "__main__":

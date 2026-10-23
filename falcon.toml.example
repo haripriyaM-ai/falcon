@@ -1,0 +1,32 @@
+# Falcon Configuration Example (TRD §16)
+# Precedence: defaults < falcon.toml < FALCON_* environment variables
+
+db_path = "./var/falcon.db"
+popular_names_n = 5000
+
+[api]
+host = "127.0.0.1"
+port = 8765
+
+[registry]
+timeout_s = 3.0
+retries = 2
+rate_per_s = 5.0
+
+[cache]
+ttl_resolves_h = 24
+ttl_not_found_h = 1
+
+[cli]
+fail_mode = "review"
+
+[monitor]
+k_runs = 2
+temperature = 0.7
+
+[models]
+dir = "./models"
+
+[b_reference]
+train_per_ecosystem = 20000
+test_per_ecosystem = 5000

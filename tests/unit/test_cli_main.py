@@ -1,5 +1,6 @@
 """Tests for the Falcon CLI skeleton."""
 from typer.testing import CliRunner
+
 from falcon.cli.main import app
 
 runner = CliRunner()

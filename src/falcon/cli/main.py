@@ -1,6 +1,7 @@
 """Falcon CLI main entry point."""
 from pathlib import Path
 from typing import Optional
+
 import typer
 
 app = typer.Typer(

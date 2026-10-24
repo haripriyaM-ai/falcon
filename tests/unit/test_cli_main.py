@@ -11,5 +11,6 @@ def test_falcon_help_runs() -> None:
     result = runner.invoke(app, ["--help"])
     assert result.exit_code == 0
     assert "Falcon: A Predictive Framework" in result.stdout
-    # Verify no un-implemented commands are listed
-    assert "Commands" not in result.stdout
+    # Verify implemented commands are listed and unimplemented ones are not
+    assert "check" in result.stdout
+    assert "train" not in result.stdout

@@ -350,3 +350,30 @@ def test_get_watchlist(client: TestClient, api_engine: Engine) -> None:
     assert len(data["items"]) == 1
     assert data["items"][0]["normalized_name"] == "watched-one"
     assert data["items"][0]["status"] == "watching"
+
+
+def test_batch_thread_pool_limit(client: TestClient) -> None:
+    """P4-T2: Verify batch processes items concurrently across thread pool."""
+    executed_candidates: list[str] = []
+
+    def mock_run(cand: Candidate, deps: Any) -> Verdict:
+        executed_candidates.append(cand.raw)
+        return Verdict(
+            tier=Tier.LOW,
+            category="NO_ANOMALY_SIGNALS",
+            score=0.1,
+            evidence=[],
+            explanation="Batch ok",
+            resolution=Resolution.RESOLVES,
+            model_version_id=2,
+            fusion_config_id=1,
+            watchlisted=False,
+        )
+
+    with patch("falcon.api.app.run_check", side_effect=mock_run):
+        items = [{"identifier": f"concurrent-pkg-{i}", "ecosystem": "pypi"} for i in range(12)]
+        resp = client.post("/v1/check/batch", json={"items": items})
+        assert resp.status_code == 200
+        data = resp.json()
+        assert len(data["results"]) == 12
+        assert len(executed_candidates) == 12

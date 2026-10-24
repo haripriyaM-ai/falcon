@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 
+from falcon.domain.errors import InternalError
 from falcon.domain.types import (
     Ecosystem,
     EvidenceItem,
@@ -377,3 +378,15 @@ class TestFusionConfigLoader:
         assert cfg.b_review == 0.95
         assert cfg.b_high == 0.99
         assert cfg.max_missing_fraction == 0.5
+
+    def test_load_active_fusion_config_missing_raises(self, tmp_path: Path) -> None:
+        """P3-T2: Raises InternalError when no active fusion config exists."""
+        db_file = tmp_path / "fusion_empty.db"
+        engine = get_engine(db_file)
+        run_migrations(engine)
+        with engine.connect() as conn:
+            conn.connection.cursor().execute("UPDATE fusion_configs SET is_active = 0")
+            conn.connection.commit()
+
+        with pytest.raises(InternalError, match="No active fusion configuration found"):
+            load_active_fusion_config(engine)

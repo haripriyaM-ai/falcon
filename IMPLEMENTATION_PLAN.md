@@ -92,11 +92,11 @@ Parallelism allowed: P5 alongside P3/P4; P7 alongside P8; P11 any time after P4.
 **Goal:** a candidate string becomes a `RegistryResult` safely, offline-testable.
 **Depends on:** P1.
 
-- [ ] **P2-T1** `normalize.py` per TRD §6.1 for both ecosystems; `NORMALIZED_CHANGED` helper.
-- [ ] **P2-T2** `registry/http.py`: httpx client, allow-listed hosts, user agent, 3 s timeout, 2 retries with backoff and `Retry-After` ≤ 2 s, token bucket ≤ 5 req/s (A5).
-- [ ] **P2-T3** `registry/base.py` (`RegistryAdapter` protocol), `registry/pypi.py`, `registry/npm.py` (scoped-name encoding, 20 MB cap → `payload_truncated`).
-- [ ] **P2-T4** `registry/cache.py`: TTL read/write on `registry_cache`; upsert of `packages`, `maintainers`, `package_maintainers`, `package_dependencies` on `resolves`; `unavailable` never cached.
-- [ ] **P2-T5** `registry/enrichment.py`: npm downloads call; PyPI downloads optional (returns `None` if not configured); `DependentsProvider` returning `None` (A30).
+- [x] **P2-T1** `normalize.py` per TRD §6.1 for both ecosystems; `NORMALIZED_CHANGED` helper.
+- [x] **P2-T2** `registry/http.py`: httpx client, allow-listed hosts, user agent, 3 s timeout, 2 retries with backoff and `Retry-After` ≤ 2 s, token bucket ≤ 5 req/s (A5).
+- [x] **P2-T3** `registry/base.py` (`RegistryAdapter` protocol), `registry/pypi.py`, `registry/npm.py` (scoped-name encoding, 20 MB cap → `payload_truncated`).
+- [x] **P2-T4** `registry/cache.py`: TTL read/write on `registry_cache`; upsert of `packages`, `maintainers`, `package_maintainers`, `package_dependencies` on `resolves`; `unavailable` never cached.
+- [x] **P2-T5** `registry/enrichment.py`: npm downloads call; PyPI downloads optional (returns `None` if not configured); `DependentsProvider` returning `None` (A30).
 - [ ] **P2-T6** Record fixtures (once, manually, with the `live` marker) for: PyPI 200, PyPI 404, npm 200, npm scoped 200, npm 404, 5xx, timeout. Commit them under `tests/fixtures/registry/`.
 
 **Tests:**

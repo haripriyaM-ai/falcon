@@ -236,3 +236,62 @@ class TestNpmRegistryAdapter:
         assert result.resolution == Resolution.UNAVAILABLE
         assert result.metadata is None
         assert result.error is not None
+
+    @respx.mock
+    def test_adapters_against_recorded_fixtures(self) -> None:
+        """Verify adapters against the committed offline registry fixtures (P2-T6)."""
+        import json
+        from pathlib import Path
+
+        fixtures_dir = Path(__file__).parent.parent / "fixtures" / "registry"
+
+        # PyPI 200
+        pypi_200_data = json.loads((fixtures_dir / "pypi_200.json").read_text(encoding="utf-8"))
+        respx.get("https://pypi.org/pypi/requests/json").mock(
+            return_value=httpx.Response(200, json=pypi_200_data)
+        )
+        pypi_adapter = PyPIRegistryAdapter()
+        pypi_res = pypi_adapter.lookup("requests")
+        assert pypi_res.resolution == Resolution.RESOLVES
+        assert pypi_res.metadata is not None
+        assert pypi_res.metadata.name == "requests"
+
+        # PyPI 404
+        pypi_404_data = json.loads((fixtures_dir / "pypi_404.json").read_text(encoding="utf-8"))
+        respx.get("https://pypi.org/pypi/absent-pkg/json").mock(
+            return_value=httpx.Response(404, json=pypi_404_data)
+        )
+        pypi_404_res = pypi_adapter.lookup("absent-pkg")
+        assert pypi_404_res.resolution == Resolution.NOT_FOUND
+
+        # npm 200
+        npm_200_data = json.loads((fixtures_dir / "npm_200.json").read_text(encoding="utf-8"))
+        respx.get("https://registry.npmjs.org/express").mock(
+            return_value=httpx.Response(200, json=npm_200_data)
+        )
+        npm_adapter = NpmRegistryAdapter()
+        npm_res = npm_adapter.lookup("express")
+        assert npm_res.resolution == Resolution.RESOLVES
+        assert npm_res.metadata is not None
+        assert npm_res.metadata.name == "express"
+
+        # npm scoped 200
+        npm_scoped_data = json.loads(
+            (fixtures_dir / "npm_scoped_200.json").read_text(encoding="utf-8")
+        )
+        respx.get("https://registry.npmjs.org/@types%2Fnode").mock(
+            return_value=httpx.Response(200, json=npm_scoped_data)
+        )
+        npm_scoped_res = npm_adapter.lookup("@types/node")
+        assert npm_scoped_res.resolution == Resolution.RESOLVES
+        assert npm_scoped_res.metadata is not None
+        assert npm_scoped_res.metadata.name == "@types/node"
+
+        # npm 404
+        npm_404_data = json.loads((fixtures_dir / "npm_404.json").read_text(encoding="utf-8"))
+        respx.get("https://registry.npmjs.org/absent-pkg").mock(
+            return_value=httpx.Response(404, json=npm_404_data)
+        )
+        npm_404_res = npm_adapter.lookup("absent-pkg")
+        assert npm_404_res.resolution == Resolution.NOT_FOUND
+

@@ -93,3 +93,4 @@ class Verdict:
     model_version_id: int | None
     fusion_config_id: int
     watchlisted: bool
+    persisted: bool = True

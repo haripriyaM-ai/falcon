@@ -158,5 +158,147 @@ def serve_command(
     uvicorn.run(api_app, host=host, port=port)
 
 
+# -----------------------------------------------------------------------------
+# Pip and Npm Install Interception Subcommands (TRD §6.7, APP_FLOW F1, P4-T6)
+# -----------------------------------------------------------------------------
+
+pip_app = typer.Typer(
+    name="pip",
+    help="Intercept pip install and check candidate packages (TRD §6.7, APP_FLOW F1)",
+    no_args_is_help=True,
+)
+npm_app = typer.Typer(
+    name="npm",
+    help="Intercept npm install and check candidate packages (TRD §6.7, APP_FLOW F1)",
+    no_args_is_help=True,
+)
+
+
+def _run_wrapper(
+    ctx: typer.Context,
+    ecosystem: Ecosystem,
+    force: bool,
+    yes: bool,
+    no_cache: bool,
+    json_output: bool,
+    installer_cmd: Optional[str],
+    db: Optional[Path],
+) -> None:
+    is_json = json_output
+    if not is_json and ctx.parent:
+        is_json = bool(ctx.parent.params.get("json_output", False))
+        if not is_json and ctx.parent.parent:
+            is_json = bool(ctx.parent.parent.params.get("json_output", False))
+
+    target_db = db
+    if target_db is None and ctx.parent:
+        target_db = ctx.parent.params.get("db")
+        if target_db is None and ctx.parent.parent:
+            target_db = ctx.parent.parent.params.get("db")
+    if target_db is None:
+        target_db = Path(load_config().db_path)
+
+    try:
+        engine = get_engine(target_db)
+        run_migrations(engine)
+    except Exception as exc:
+        if is_json:
+            typer.echo(json.dumps({"error": {"code": "INTERNAL_ERROR", "message": str(exc)}}))
+        else:
+            typer.echo(f"Database error: {exc}", err=True)
+        raise typer.Exit(code=30)
+
+    from falcon.cli.install_wrapper import run_install_wrapper
+
+    exit_code = run_install_wrapper(
+        ecosystem=ecosystem,
+        raw_args=list(ctx.args),
+        engine=engine,
+        force=force,
+        yes=yes,
+        no_cache=no_cache,
+        json_output=is_json,
+        installer_cmd=installer_cmd,
+    )
+    raise typer.Exit(code=exit_code)
+
+
+@pip_app.command(
+    "install",
+    context_settings={"allow_extra_args": True, "ignore_unknown_options": True},
+    help="Intercept pip install and check candidate packages",
+)
+def pip_install(
+    ctx: typer.Context,
+    force: bool = typer.Option(
+        False, "--force", help="Bypass block on HIGH risk resolving packages"
+    ),
+    yes: bool = typer.Option(False, "-y", "--yes", help="Assume yes to review prompts"),
+    no_cache: bool = typer.Option(False, "--no-cache", help="Bypass registry cache"),
+    json_output: bool = typer.Option(False, "--json", help="Output machine-readable JSON"),
+    installer_cmd: Optional[str] = typer.Option(
+        None, "--installer-cmd", hidden=True, help="Test hook: substitute installer command"
+    ),
+    db: Optional[Path] = typer.Option(None, "--db", help="Path to SQLite database file"),
+) -> None:
+    _run_wrapper(
+        ctx=ctx,
+        ecosystem=Ecosystem.PYPI,
+        force=force,
+        yes=yes,
+        no_cache=no_cache,
+        json_output=json_output,
+        installer_cmd=installer_cmd,
+        db=db,
+    )
+
+
+def npm_install_handler(
+    ctx: typer.Context,
+    force: bool = typer.Option(
+        False, "--force", help="Bypass block on HIGH risk resolving packages"
+    ),
+    yes: bool = typer.Option(False, "-y", "--yes", help="Assume yes to review prompts"),
+    no_cache: bool = typer.Option(False, "--no-cache", help="Bypass registry cache"),
+    json_output: bool = typer.Option(False, "--json", help="Output machine-readable JSON"),
+    installer_cmd: Optional[str] = typer.Option(
+        None, "--installer-cmd", hidden=True, help="Test hook: substitute installer command"
+    ),
+    db: Optional[Path] = typer.Option(None, "--db", help="Path to SQLite database file"),
+) -> None:
+    _run_wrapper(
+        ctx=ctx,
+        ecosystem=Ecosystem.NPM,
+        force=force,
+        yes=yes,
+        no_cache=no_cache,
+        json_output=json_output,
+        installer_cmd=installer_cmd,
+        db=db,
+    )
+
+
+npm_app.command(
+    "install",
+    context_settings={"allow_extra_args": True, "ignore_unknown_options": True},
+    help="Intercept npm install and check candidate packages",
+)(npm_install_handler)
+
+npm_app.command(
+    "i",
+    context_settings={"allow_extra_args": True, "ignore_unknown_options": True},
+    help="Alias for npm install",
+)(npm_install_handler)
+
+npm_app.command(
+    "add",
+    context_settings={"allow_extra_args": True, "ignore_unknown_options": True},
+    help="Alias for npm install",
+)(npm_install_handler)
+
+app.add_typer(pip_app, name="pip")
+app.add_typer(npm_app, name="npm")
+
+
 if __name__ == "__main__":
     app()

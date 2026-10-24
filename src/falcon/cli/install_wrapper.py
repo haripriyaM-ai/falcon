@@ -439,10 +439,14 @@ def _build_installer_command(
     """Construct command argument list for subprocess.run without shell."""
     if installer_cmd_hook:
         tokens = shlex.split(installer_cmd_hook, posix=False)
-        base = [
-            t[1:-1] if (t.startswith('"') and t.endswith('"')) or (t.startswith("'") and t.endswith("'")) else t
-            for t in tokens
-        ]
+        base = []
+        for t in tokens:
+            if (t.startswith('"') and t.endswith('"')) or (
+                t.startswith("'") and t.endswith("'")
+            ):
+                base.append(t[1:-1])
+            else:
+                base.append(t)
         return [*base, *installer_args]
 
     if ecosystem == Ecosystem.PYPI:

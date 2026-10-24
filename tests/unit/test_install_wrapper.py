@@ -254,6 +254,7 @@ def test_decision_table_rule_2_not_found_blocks_even_with_force(test_engine: Eng
         assert code == 20
 
     # Verify 'cancelled' feedback was recorded
+    assert v.id is not None
     fb_repo = FeedbackRepository(test_engine)
     feedback_rows = fb_repo.get_by_verdict_id(v.id)
     assert len(feedback_rows) == 1
@@ -299,6 +300,7 @@ def test_decision_table_rule_4_high_risk_blocks_and_force_proceeds(test_engine: 
         )
         assert code_blocked == 20
 
+    assert v.id is not None
     fb_repo = FeedbackRepository(test_engine)
     rows = fb_repo.get_by_verdict_id(v.id)
     assert len(rows) == 1
@@ -393,6 +395,7 @@ def test_decision_table_rule_6_low_proceeds_and_propagates_exit_code(test_engine
         )
         assert code == 0
 
+    assert v.id is not None
     fb_repo = FeedbackRepository(test_engine)
     rows = fb_repo.get_by_verdict_id(v.id)
     assert len(rows) == 1

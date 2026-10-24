@@ -115,12 +115,12 @@ Parallelism allowed: P5 alongside P3/P4; P7 alongside P8; P11 any time after P4.
 **Goal:** end-to-end single check with fake models; the contract of TRD §6.5 is real.
 **Depends on:** P2.
 
-- [ ] **P3-T1** `fusion.py`: `fuse()` implementing TRD §9, evidence assembly and ordering (BACKEND_SCHEMA §6.2), explanation templates (APP_FLOW F6.1).
-- [ ] **P3-T2** `FusionConfig` loader from the active `fusion_configs` row.
-- [ ] **P3-T3** `ModelAService` / `ModelBService` protocols + loader stubs that raise `ModelNotAvailable` when no active row exists (real loaders arrive in P7/P8).
-- [ ] **P3-T4** `pipeline.py::run_check` (steps 1–7 of TRD §6.5): watchlist lookup, branch, fuse, persist `check_requests` + `verdicts`, `status` handling for `invalid`/`error`, 8 s overall timeout, `persisted=false` on DB failure.
-- [ ] **P3-T5** `cli/main.py`: `falcon check <id> -e <eco> [--json] [--no-cache]` with exit codes 0/10/20/2/30; `cli/render.py` per APP_FLOW F6.2.
-- [ ] **P3-T6** `tests/fakes.py`: `FakeModelA`, `FakeModelB` returning scripted outputs (test-only, rule 3 of §1).
+- [x] **P3-T1** `fusion.py`: `fuse()` implementing TRD §9, evidence assembly and ordering (BACKEND_SCHEMA §6.2), explanation templates (APP_FLOW F6.1).
+- [x] **P3-T2** `FusionConfig` loader from the active `fusion_configs` row.
+- [x] **P3-T3** `ModelAService` / `ModelBService` protocols + loader stubs that raise `ModelNotAvailable` when no active row exists (real loaders arrive in P7/P8).
+- [x] **P3-T4** `pipeline.py::run_check` (steps 1–7 of TRD §6.5): watchlist lookup, branch, fuse, persist `check_requests` + `verdicts`, `status` handling for `invalid`/`error`, 8 s overall timeout, `persisted=false` on DB failure.
+- [x] **P3-T5** `cli/main.py`: `falcon check <id> -e <eco> [--json] [--no-cache]` with exit codes 0/10/20/2/30; `cli/render.py` per APP_FLOW F6.2.
+- [x] **P3-T6** `tests/fakes.py`: `FakeModelA`, `FakeModelB` returning scripted outputs (test-only, rule 3 of §1).
 
 **Tests:**
 - fusion: one test per decision-table row plus precedence cases T1–T11 of APP_FLOW F5 (AC-07.1, AC-07.2);

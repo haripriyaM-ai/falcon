@@ -97,7 +97,7 @@ Parallelism allowed: P5 alongside P3/P4; P7 alongside P8; P11 any time after P4.
 - [x] **P2-T3** `registry/base.py` (`RegistryAdapter` protocol), `registry/pypi.py`, `registry/npm.py` (scoped-name encoding, 20 MB cap → `payload_truncated`).
 - [x] **P2-T4** `registry/cache.py`: TTL read/write on `registry_cache`; upsert of `packages`, `maintainers`, `package_maintainers`, `package_dependencies` on `resolves`; `unavailable` never cached.
 - [x] **P2-T5** `registry/enrichment.py`: npm downloads call; PyPI downloads optional (returns `None` if not configured); `DependentsProvider` returning `None` (A30).
-- [ ] **P2-T6** Record fixtures (once, manually, with the `live` marker) for: PyPI 200, PyPI 404, npm 200, npm scoped 200, npm 404, 5xx, timeout. Commit them under `tests/fixtures/registry/`.
+- [x] **P2-T6** Record fixtures (once, manually, with the `live` marker) for: PyPI 200, PyPI 404, npm 200, npm scoped 200, npm 404, 5xx, timeout. Commit them under `tests/fixtures/registry/`.
 
 **Tests:**
 - normalisation cases from AC-03.1–03.3 (including `Foo_Bar.baz → foo-bar-baz`, `@Scope/Pkg`, empty, 215 chars, `http://x`, `a/b` for PyPI, whitespace);

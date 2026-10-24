@@ -138,12 +138,12 @@ Parallelism allowed: P5 alongside P3/P4; P7 alongside P8; P11 any time after P4.
 **Goal:** all developer-facing MUST interfaces except the real models.
 **Depends on:** P3.
 
-- [ ] **P4-T1** `api/schemas.py` (pydantic v2 models for TRD §5.1) and `api/app.py` with `/v1/health`, `/v1/check`, `/v1/check/batch`, `/v1/feedback`, `/v1/verdicts/{id}`, `/v1/watchlist`; error mapping per BACKEND_SCHEMA §6.3; default bind `127.0.0.1:8765`; CORS off.
-- [ ] **P4-T2** Batch semantics per APP_FLOW F2 (≤ 50, de-duplication, thread pool ≤ 8, `ErrorItem`, order preserved).
-- [ ] **P4-T3** `falcon serve [--host --port]`.
-- [ ] **P4-T4** Feedback storage (`feedback` rows, append-only) for API and CLI.
-- [ ] **P4-T5** `cli/install_wrapper.py`: argument parsing for pip and npm (A27), decision table of APP_FLOW F1, installer invocation without shell, exit-code propagation, feedback per APP_FLOW F6.3, hidden test hook `--installer-cmd`.
-- [ ] **P4-T6** `falcon pip install` / `falcon npm install` Typer commands wired to T5; notices `SKIPPED_UNSUPPORTED_SPEC`, `PASSTHROUGH_NO_CANDIDATES`.
+- [x] **P4-T1** `api/schemas.py` (pydantic v2 models for TRD §5.1) and `api/app.py` with `/v1/health`, `/v1/check`, `/v1/check/batch`, `/v1/feedback`, `/v1/verdicts/{id}`, `/v1/watchlist`; error mapping per BACKEND_SCHEMA §6.3; default bind `127.0.0.1:8765`; CORS off.
+- [x] **P4-T2** Batch semantics per APP_FLOW F2 (≤ 50, de-duplication, thread pool ≤ 8, `ErrorItem`, order preserved).
+- [x] **P4-T3** `falcon serve [--host --port]`.
+- [x] **P4-T4** Feedback storage (`feedback` rows, append-only) for API and CLI.
+- [x] **P4-T5** `cli/install_wrapper.py`: argument parsing for pip and npm (A27), decision table of APP_FLOW F1, installer invocation without shell, exit-code propagation, feedback per APP_FLOW F6.3, hidden test hook `--installer-cmd`.
+- [x] **P4-T6** `falcon pip install` / `falcon npm install` Typer commands wired to T5; notices `SKIPPED_UNSUPPORTED_SPEC`, `PASSTHROUGH_NO_CANDIDATES`.
 
 **Tests:**
 - API contract tests against TRD §5.1 shapes; OpenAPI schema snapshot; default host assertion (AC-10.1); registry outage returns 200 + INSUFFICIENT_EVIDENCE; 422/503/500/404 mappings;

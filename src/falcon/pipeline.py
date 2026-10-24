@@ -292,7 +292,7 @@ def run_check(c: Candidate, deps: Deps) -> Verdict:
         )
 
         missing_frac = b_out.missing_fraction if b_out is not None else None
-        VerdictsRepository(deps.engine).create(
+        v_row = VerdictsRepository(deps.engine).create(
             check_request_id=check_row.id,
             ecosystem=eco_str,
             normalized_name=norm_name,
@@ -309,6 +309,8 @@ def run_check(c: Candidate, deps: Deps) -> Verdict:
             evidence_json=evidence_json,
             features_json=features_json,
         )
+        verdict.id = v_row.id
+        verdict.created_at = v_row.created_at
         verdict.persisted = True
     except Exception as db_err:
         logger.error("Failed to persist check request and verdict to database: %s", db_err)

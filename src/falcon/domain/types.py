@@ -94,3 +94,5 @@ class Verdict:
     fusion_config_id: int
     watchlisted: bool
     persisted: bool = True
+    id: int | None = None
+    created_at: str | None = None

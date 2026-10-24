@@ -135,5 +135,28 @@ def check_command(
         raise typer.Exit(code=30)
 
 
+@app.command("serve")
+def serve_command(
+    ctx: typer.Context,
+    host: str = typer.Option("127.0.0.1", "--host", help="Host interface to bind"),
+    port: int = typer.Option(8765, "--port", help="Port to listen on"),
+    db: Optional[Path] = typer.Option(None, "--db", help="Path to SQLite database file"),
+) -> None:
+    """Run the Falcon local HTTP API server (TRD §5.1, §14)."""
+    import uvicorn
+
+    from falcon.api.app import create_app
+
+    cfg = load_config()
+    db_path = db or (
+        ctx.parent.params.get("db") if ctx.parent is not None else None
+    ) or Path(cfg.db_path)
+    engine = get_engine(db_path)
+    run_migrations(engine)
+    api_app = create_app(engine)
+    typer.echo(f"Starting Falcon API on {host}:{port}")
+    uvicorn.run(api_app, host=host, port=port)
+
+
 if __name__ == "__main__":
     app()

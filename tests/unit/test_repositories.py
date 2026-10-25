@@ -52,7 +52,8 @@ def test_repositories_crud(tmp_path: Path) -> None:
     assert src.id is not None
     assert src.name == "local-open-1"
     assert llm_repo.get_by_name("local-open-1") == src
-    assert len(llm_repo.list_all()) == 1
+    assert src in llm_repo.list_all()
+    assert len(llm_repo.list_all()) == 3  # 2 seeded (gemini, gemma) + 1 added
 
     # 2. Dataset Snapshots
     snap_repo = DatasetSnapshotsRepository(engine)

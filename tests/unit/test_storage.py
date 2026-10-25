@@ -12,9 +12,9 @@ def test_migrations_apply_and_idempotent(tmp_path: Path) -> None:
     db_file = tmp_path / "test.db"
     engine = get_engine(db_file)
 
-    # First migration run: 001 and 002 should apply
+    # First migration run: 001, 002, and 003 should apply
     applied_count = run_migrations(engine)
-    assert applied_count == 2
+    assert applied_count == 3
 
     # Second migration run should be a no-op
     applied_second = run_migrations(engine)

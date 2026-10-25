@@ -1,0 +1,153 @@
+"""Unit tests for monitor CLI commands (TRD §10, APP_FLOW F8.1, F8.3, P5-T6)."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+from typer.testing import CliRunner
+
+from falcon.cli.main import app
+from falcon.storage.db import get_engine, run_migrations
+from falcon.storage.repositories import LLMSourcesRepository, WatchlistRepository
+
+runner = CliRunner()
+
+
+@pytest.fixture
+def test_db_path(tmp_path: Path) -> Path:
+    """Create test SQLite database with all migrations applied."""
+    db_file = tmp_path / "falcon_cli_test.db"
+    engine = get_engine(db_file)
+    run_migrations(engine)
+    return db_file
+
+
+def test_seeded_llm_sources(test_db_path: Path) -> None:
+    """Migration 003_seed_llm_sources seeds gemini and gemma in llm_sources."""
+    engine = get_engine(test_db_path)
+    repo = LLMSourcesRepository(engine)
+    gemini = repo.get_by_name("gemini")
+    assert gemini is not None
+    assert gemini.kind == "commercial"
+    assert gemini.model_id == "gemini-2.5-flash"
+    assert gemini.base_url == "https://generativelanguage.googleapis.com/v1beta/openai/"
+
+    gemma = repo.get_by_name("gemma")
+    assert gemma is not None
+    assert gemma.kind == "open_source"
+    assert gemma.model_id == "gemma-4-31b-it"
+    assert gemma.base_url == "https://generativelanguage.googleapis.com/v1beta/openai/"
+
+
+def test_cli_monitor_help() -> None:
+    """Verify monitor commands show help text."""
+    res = runner.invoke(app, ["monitor", "--help"])
+    assert res.exit_code == 0
+    assert "run" in res.stdout
+    assert "status" in res.stdout
+    assert "add-source" in res.stdout
+
+
+def test_cli_monitor_add_source(test_db_path: Path) -> None:
+    """Add new source via falcon monitor add-source CLI command."""
+    res = runner.invoke(
+        app,
+        [
+            "monitor",
+            "add-source",
+            "--name",
+            "custom-llm",
+            "--kind",
+            "commercial",
+            "--model-id",
+            "custom-v1",
+            "--db",
+            str(test_db_path),
+        ],
+    )
+    assert res.exit_code == 0
+    assert "Registered source 'custom-llm'" in res.stdout
+
+    # Adding again reports already registered
+    res2 = runner.invoke(
+        app,
+        [
+            "monitor",
+            "add-source",
+            "--name",
+            "custom-llm",
+            "--kind",
+            "commercial",
+            "--model-id",
+            "custom-v1",
+            "--db",
+            str(test_db_path),
+        ],
+    )
+    assert res2.exit_code == 0
+    assert "already registered" in res2.stdout
+
+    # Invalid kind exits 2
+    res_invalid = runner.invoke(
+        app,
+        [
+            "monitor",
+            "add-source",
+            "--name",
+            "bad-llm",
+            "--kind",
+            "invalid_kind",
+            "--model-id",
+            "m1",
+            "--db",
+            str(test_db_path),
+        ],
+    )
+    assert res_invalid.exit_code == 2
+
+
+def test_cli_monitor_status(test_db_path: Path) -> None:
+    """falcon monitor status prints status and handles JSON output and dismiss."""
+    engine = get_engine(test_db_path)
+    w_repo = WatchlistRepository(engine)
+    item = w_repo.upsert_watching("pypi", "test-pkg", "2026-10-25T10:00:00Z", 2, 1)
+
+    # Text output
+    res = runner.invoke(app, ["monitor", "status", "--db", str(test_db_path)])
+    assert res.exit_code == 0
+    assert "Falcon Monitoring Status" in res.stdout
+    assert "Watching:   1" in res.stdout
+
+    # JSON output
+    res_json = runner.invoke(
+        app, ["monitor", "status", "--json", "--db", str(test_db_path)]
+    )
+    assert res_json.exit_code == 0
+    data = json.loads(res_json.stdout)
+    assert data["counts"]["watching"] == 1
+
+    # Dismiss watchlist item
+    res_dismiss = runner.invoke(
+        app,
+        ["monitor", "status", "--dismiss", str(item.id), "--db", str(test_db_path)],
+    )
+    assert res_dismiss.exit_code == 0
+    assert f"Watchlist item {item.id} dismissed" in res_dismiss.stdout
+
+    # Dismissing again fails with exit 2
+    res_dismiss2 = runner.invoke(
+        app,
+        ["monitor", "status", "--dismiss", str(item.id), "--db", str(test_db_path)],
+    )
+    assert res_dismiss2.exit_code == 2
+
+
+def test_cli_monitor_run_unknown_source_exits_2(test_db_path: Path) -> None:
+    """falcon monitor run with unknown source exits 2 (APP_FLOW F8.1 step 1)."""
+    res = runner.invoke(
+        app,
+        ["monitor", "run", "--source", "nonexistent-model", "--db", str(test_db_path)],
+    )
+    assert res.exit_code == 2
+    assert "Unknown LLM source" in res.stderr

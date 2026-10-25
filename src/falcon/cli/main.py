@@ -13,8 +13,11 @@ from falcon.config import load_config
 from falcon.domain.errors import InvalidIdentifier, ModelNotAvailable, UnsupportedEcosystem
 from falcon.domain.types import Candidate, Ecosystem, Source, Tier
 from falcon.logging import setup_logging
+from falcon.monitor.probe import run_probe
+from falcon.monitor.watchlist import dismiss_watchlist_item, get_watchlist_status
 from falcon.pipeline import Deps, run_check
 from falcon.storage.db import get_engine, run_migrations
+from falcon.storage.repositories import LLMSourcesRepository
 
 app = typer.Typer(
     name="falcon",
@@ -300,5 +303,214 @@ app.add_typer(pip_app, name="pip")
 app.add_typer(npm_app, name="npm")
 
 
+# =============================================================================
+# Monitor Subcommands (TRD §10, APP_FLOW F8.1, F8.3, P5-T6)
+# =============================================================================
+
+monitor_app = typer.Typer(
+    name="monitor",
+    help="Proactive monitoring and watchlist commands (TRD §10, FR-11)",
+    no_args_is_help=True,
+)
+
+
+@monitor_app.command("run")
+def monitor_run_command(
+    ctx: typer.Context,
+    source: str = typer.Option(..., "--source", help="LLM source name (e.g. gemini, gemma)"),
+    prompts: Optional[Path] = typer.Option(None, "--prompts", help="Path to prompts JSONL file"),
+    limit: Optional[int] = typer.Option(None, "--limit", help="Max prompts to query"),
+    delay: float = typer.Option(0.0, "--delay", help="Delay between requests in seconds"),
+    temperature: float = typer.Option(0.7, "--temperature", help="Probe sampling temperature"),
+    db: Optional[Path] = typer.Option(None, "--db", help="Path to SQLite database file"),
+) -> None:
+    """Execute proactive monitor run for an LLM source (APP_FLOW F8.1)."""
+    cfg = load_config()
+    target_db = db or Path(cfg.db_path)
+    engine = get_engine(target_db)
+    run_migrations(engine)
+
+    try:
+        summaries = run_probe(
+            engine=engine,
+            source_name=source,
+            prompts_path=prompts,
+            limit=limit,
+            delay_s=delay,
+            temperature=temperature,
+        )
+    except ValueError as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(code=2)
+    except FileNotFoundError as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(code=2)
+    except Exception as exc:
+        typer.echo(f"Error during probe run: {exc}", err=True)
+        raise typer.Exit(code=30)
+
+    total_succeeded = sum(s.prompts_succeeded for s in summaries)
+    for s in summaries:
+        typer.echo(
+            f"Run {s.run_id} ({s.source} / {s.ecosystem}): status={s.status}\n"
+            f"  Prompts: {s.prompts_succeeded}/{s.prompts_attempted} succeeded\n"
+            f"  Identifiers extracted: {s.identifiers_extracted}\n"
+            f"  Resolutions: {s.resolves_count} resolves, {s.not_found_count} not_found, "
+            f"{s.unavailable_count} unavailable\n"
+            f"  New watchlist entries: {s.new_watchlist_entries}"
+        )
+
+    if total_succeeded == 0:
+        raise typer.Exit(code=30)
+
+
+@monitor_app.command("status")
+def monitor_status_command(
+    ctx: typer.Context,
+    dismiss: Optional[int] = typer.Option(None, "--dismiss", help="Dismiss watchlist item by ID"),
+    json_output: bool = typer.Option(False, "--json", help="Output machine-readable JSON"),
+    db: Optional[Path] = typer.Option(None, "--db", help="Path to SQLite database file"),
+) -> None:
+    """View monitoring status and recent runs, or dismiss a watchlist item (APP_FLOW F8.3)."""
+    is_json = json_output or (
+        ctx.parent is not None and bool(ctx.parent.params.get("json_output"))
+    )
+    cfg = load_config()
+    target_db = db or Path(cfg.db_path)
+    engine = get_engine(target_db)
+    run_migrations(engine)
+
+    if dismiss is not None:
+        dismissed = dismiss_watchlist_item(engine, dismiss)
+        if not dismissed:
+            err_msg = (
+                f"Watchlist item {dismiss} not found or not in 'watching' status."
+            )
+            if is_json:
+                typer.echo(json.dumps({"error": {"code": "NOT_FOUND", "message": err_msg}}))
+            else:
+                typer.echo(f"Error: {err_msg}", err=True)
+            raise typer.Exit(code=2)
+
+        if is_json:
+            typer.echo(json.dumps({"dismissed_id": dismiss, "status": "dismissed"}))
+        else:
+            typer.echo(f"Watchlist item {dismiss} dismissed.")
+        return
+
+    report = get_watchlist_status(engine)
+    if is_json:
+        data = {
+            "last_runs": [
+                {
+                    "source": r.source_name,
+                    "ecosystem": r.ecosystem,
+                    "status": r.status,
+                    "prompts_attempted": r.prompts_attempted,
+                    "prompts_succeeded": r.prompts_succeeded,
+                    "started_at": r.started_at,
+                    "finished_at": r.finished_at,
+                }
+                for r in report.last_runs
+            ],
+            "counts": {
+                "watching": report.counts.watching,
+                "registered": report.counts.registered,
+                "dismissed": report.counts.dismissed,
+                "total": report.counts.total,
+            },
+            "alerts": [
+                {
+                    "alert_id": a.alert_id,
+                    "watchlist_id": a.watchlist_id,
+                    "ecosystem": a.ecosystem,
+                    "normalized_name": a.normalized_name,
+                    "registered_at": a.registered_at,
+                    "tier": a.tier,
+                    "category": a.category,
+                    "explanation": a.explanation,
+                    "created_at": a.created_at,
+                }
+                for a in report.alerts
+            ],
+        }
+        typer.echo(json.dumps(data, indent=2))
+        return
+
+    typer.echo("=== Falcon Monitoring Status ===")
+    typer.echo("\nLast probe runs:")
+    if not report.last_runs:
+        typer.echo("  (no runs recorded)")
+    else:
+        for r in report.last_runs:
+            typer.echo(
+                f"  - {r.source_name} ({r.ecosystem}): {r.status} "
+                f"({r.prompts_succeeded}/{r.prompts_attempted} succeeded) [{r.started_at}]"
+            )
+
+    typer.echo("\nWatchlist counts:")
+    typer.echo(f"  Watching:   {report.counts.watching}")
+    typer.echo(f"  Registered: {report.counts.registered}")
+    typer.echo(f"  Dismissed:  {report.counts.dismissed}")
+    typer.echo(f"  Total:      {report.counts.total}")
+
+    typer.echo("\nAlerts:")
+    if not report.alerts:
+        typer.echo("  (none)")
+    else:
+        for a in report.alerts:
+            typer.echo(
+                f"  ! [{a.ecosystem}] {a.normalized_name} (registered: {a.registered_at}) "
+                f"Tier: {a.tier} / {a.category}"
+            )
+
+
+@monitor_app.command("add-source")
+def monitor_add_source_command(
+    name: str = typer.Option(..., "--name", help="Handle for the source"),
+    kind: str = typer.Option(..., "--kind", help="Kind: commercial or open_source"),
+    model_id: str = typer.Option(..., "--model-id", help="Model identifier"),
+    base_url: Optional[str] = typer.Option(None, "--base-url", help="OpenAI-compatible base URL"),
+    provider: Optional[str] = typer.Option(None, "--provider", help="Provider name (e.g. google)"),
+    db: Optional[Path] = typer.Option(None, "--db", help="Path to SQLite database file"),
+) -> None:
+    """Register an LLM source in llm_sources (TODO(decision): CLI source registration)."""
+    clean_kind = kind.strip().lower()
+    if clean_kind not in ("commercial", "open_source"):
+        typer.echo(
+            f"Error: Invalid kind '{kind}'. Must be 'commercial' or 'open_source'.",
+            err=True,
+        )
+        raise typer.Exit(code=2)
+
+    cfg = load_config()
+    target_db = db or Path(cfg.db_path)
+    engine = get_engine(target_db)
+    run_migrations(engine)
+
+    repo = LLMSourcesRepository(engine)
+    existing = repo.get_by_name(name)
+    if existing is not None:
+        typer.echo(f"Source '{name}' is already registered (id={existing.id}).")
+        return
+
+    row = repo.create(
+        name=name,
+        kind=clean_kind,
+        model_id=model_id,
+        base_url=base_url,
+        provider=provider,
+    )
+    msg = (
+        f"Registered source '{row.name}' "
+        f"(id={row.id}, kind={row.kind}, model_id={row.model_id})."
+    )
+    typer.echo(msg)
+
+
+app.add_typer(monitor_app, name="monitor")
+
+
 if __name__ == "__main__":
     app()
+

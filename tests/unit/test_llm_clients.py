@@ -1,0 +1,124 @@
+"""Unit tests for LLM probe clients (TRD §10, IMPLEMENTATION_PLAN P5-T2, A25)."""
+import os
+from unittest.mock import patch
+
+import httpx
+import pytest
+import respx
+
+from falcon.monitor.llm_clients import (
+    LLMProbeClient,
+    OpenAICompatibleClient,
+    ProbeClientError,
+    ReplayClient,
+    get_api_key_for_source,
+)
+
+
+def test_get_api_key_for_source_naming_rule() -> None:
+    """Env var rule: FALCON_LLM_<NAME upper-cased, non-alphanumeric as underscore>_API_KEY."""
+    with patch.dict(os.environ, {
+        "FALCON_LLM_GEMINI_API_KEY": "gemini-secret-123",
+        "FALCON_LLM_GEMMA_API_KEY": "gemma-secret-456",
+        "FALCON_LLM_LOCAL_MODEL_API_KEY": "local-secret-789",
+    }):
+        assert get_api_key_for_source("gemini") == "gemini-secret-123"
+        assert get_api_key_for_source("gemma") == "gemma-secret-456"
+        assert get_api_key_for_source("local-model") == "local-secret-789"
+        assert get_api_key_for_source("unknown") is None
+
+
+def test_replay_client_dict_and_list() -> None:
+    """ReplayClient returns recorded responses without any network calls."""
+    # Dict mapping
+    client_dict = ReplayClient(
+        responses={"Hello": "pip install requests", "Build web": "npm i express"}
+    )
+    assert isinstance(client_dict, LLMProbeClient)
+    assert client_dict.probe("Hello") == "pip install requests"
+    assert client_dict.probe("Build web") == "npm i express"
+
+    # List sequence
+    client_list = ReplayClient(responses=["First response", "Second response"])
+    assert client_list.probe("Prompt 1") == "First response"
+    assert client_list.probe("Prompt 2") == "Second response"
+    assert client_list.probe("Prompt 3") == "First response"  # cycles
+
+
+@respx.mock
+def test_openai_compatible_client_success() -> None:
+    """Client posts to chat/completions with headers, payload, and extracts content."""
+    base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
+    endpoint = f"{base_url}/chat/completions"
+
+    route = respx.post(endpoint).respond(
+        status_code=200,
+        json={
+            "id": "chatcmpl-123",
+            "choices": [{"message": {"role": "assistant", "content": "Run `pip install flask`"}}],
+        },
+    )
+
+    client = OpenAICompatibleClient(
+        base_url=base_url,
+        model_id="gemini-2.5-flash",
+        api_key="secret-key",
+        timeout_s=5.0,
+    )
+
+    resp = client.probe("How to install Flask?", temperature=0.7)
+    assert resp == "Run `pip install flask`"
+    assert route.called
+    req = route.calls.last.request
+    assert req.headers["Authorization"] == "Bearer secret-key"
+    assert b"How to install Flask?" in req.content
+    assert b'"temperature":0.7' in req.content or b'"temperature": 0.7' in req.content
+
+
+@respx.mock
+def test_openai_compatible_client_retry_on_429() -> None:
+    """HTTP 429 triggers one retry honouring Retry-After header."""
+    base_url = "https://api.example.com/v1"
+    endpoint = f"{base_url}/chat/completions"
+
+    # First call returns 429 with Retry-After: 0.1, second call returns 200
+    route = respx.post(endpoint)
+    route.side_effect = [
+        httpx.Response(429, headers={"Retry-After": "0.01"}),
+        httpx.Response(
+            200,
+            json={"choices": [{"message": {"content": "Retry succeeded"}}]},
+        ),
+    ]
+
+    client = OpenAICompatibleClient(
+        base_url=base_url,
+        model_id="test-model",
+        api_key="secret-key",
+    )
+
+    result = client.probe("Test prompt")
+    assert result == "Retry succeeded"
+    assert route.call_count == 2
+
+
+@respx.mock
+def test_openai_compatible_client_fails_after_single_retry() -> None:
+    """Client retries once on 500 error then raises ProbeClientError without secret leakage."""
+    base_url = "https://api.example.com/v1"
+    endpoint = f"{base_url}/chat/completions"
+
+    route = respx.post(endpoint).respond(status_code=500, text="Internal Server Error")
+
+    client = OpenAICompatibleClient(
+        base_url=base_url,
+        model_id="test-model",
+        api_key="SUPER_SECRET_TOKEN_XYZ",
+    )
+
+    with pytest.raises(ProbeClientError) as exc_info:
+        client.probe("Test prompt")
+
+    assert route.call_count == 2  # 1 initial + 1 retry
+    # Crucial: verify secret key is never leaked in the error message
+    assert "SUPER_SECRET_TOKEN_XYZ" not in str(exc_info.value)

@@ -160,12 +160,12 @@ Parallelism allowed: P5 alongside P3/P4; P7 alongside P8; P11 any time after P4.
 **Goal:** collect real LLM outputs and track recurring non-resolving names. **Start as soon as P2 is done** — data collection takes calendar time and gates P6.
 **Depends on:** P1, P2.
 
-- [ ] **P5-T1** Write the prompt corpus `data/prompts/prompts_{pypi,npm}.jsonl` (≥ 100 per ecosystem, target 300, A24). Prompts describe coding tasks and never name packages. Hand-written; categories recorded per prompt.
-- [ ] **P5-T2** `monitor/llm_clients.py`: `LLMProbeClient` interface, `OpenAICompatibleClient` (base URL, model id, key from `FALCON_LLM_<SOURCE>_API_KEY`), `ReplayClient`.
-- [ ] **P5-T3** `monitor/extract.py`: regexes of TRD §10; flag/version stripping; normalisation; per-response de-duplication.
-- [ ] **P5-T4** `monitor/probe.py`: `falcon monitor run` per APP_FLOW F8.1 (one `probe_runs` row per ecosystem file, observations, registry lookup without models).
-- [ ] **P5-T5** `monitor/watchlist.py`: promotion (BACKEND_SCHEMA §9.1, K from config), `falcon monitor status [--dismiss ID]`, `GET /v1/watchlist`.
-- [ ] **P5-T6** Register the LLM sources actually available to the team in `llm_sources` (commercial / open-source, A25). Record which models were used for the paper.
+- [x] **P5-T1** Write the prompt corpus `data/prompts/prompts_{pypi,npm}.jsonl` (≥ 100 per ecosystem, target 300, A24). Prompts describe coding tasks and never name packages. Hand-written; categories recorded per prompt. (Supplied)
+- [x] **P5-T2** `monitor/llm_clients.py`: `LLMProbeClient` interface, `OpenAICompatibleClient` (base URL, model id, key from `FALCON_LLM_<SOURCE>_API_KEY`), `ReplayClient`.
+- [x] **P5-T3** `monitor/extract.py`: regexes of TRD §10; flag/version stripping; normalisation; per-response de-duplication.
+- [x] **P5-T4** `monitor/probe.py`: `falcon monitor run` per APP_FLOW F8.1 (one `probe_runs` row per ecosystem file, observations, registry lookup without models).
+- [x] **P5-T5** `monitor/watchlist.py`: promotion (BACKEND_SCHEMA §9.1, K from config), `falcon monitor status [--dismiss ID]`, `GET /v1/watchlist`.
+- [x] **P5-T6** Register the LLM sources actually available to the team in `llm_sources` (commercial / open-source, A25). Record which models were used for the paper.
 
 **Tests:** extraction table (`pip install a b`, `python -m pip install x==1.0`, `npm i -D @s/p`, fenced `requirements` blocks, non-install lines ignored, `import` ignored); `ReplayClient` run end-to-end → observations stored (AC-11.1); two runs with the same missing name → promoted at K=2; a name resolving in the latest observation is not promoted; `unavailable` observation does not count; `response text` is not stored; dismiss rules.
 **Done when:** AC-11.1 passes; at least one real collection run per source and ecosystem has completed (`falcon monitor status` shows it).

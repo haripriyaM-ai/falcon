@@ -33,7 +33,10 @@ def get_api_key_for_source(source_name: str) -> str | None:
     """
     cleaned = re.sub(r"[^A-Za-z0-9]", "_", source_name).upper()
     env_var = f"FALCON_LLM_{cleaned}_API_KEY"
-    return os.environ.get(env_var)
+    val = os.environ.get(env_var)
+    if val is not None:
+        val = val.strip().strip("'\"")
+    return val
 
 
 class ReplayClient:
@@ -157,14 +160,25 @@ class OpenAICompatibleClient:
                     err_detail = ""
                     try:
                         err_body = resp.json()
-                        if isinstance(err_body, dict) and "error" in err_body:
-                            err_obj = err_body["error"]
-                            if isinstance(err_obj, dict):
-                                err_detail = err_obj.get("message") or str(err_obj)
-                            else:
-                                err_detail = str(err_obj)
+                        err_obj = None
+                        if (
+                            isinstance(err_body, list)
+                            and err_body
+                            and isinstance(err_body[0], dict)
+                        ):
+                            err_obj = err_body[0].get("error", err_body[0])
+                        elif isinstance(err_body, dict):
+                            err_obj = err_body.get("error", err_body)
+
+                        if isinstance(err_obj, dict):
+                            err_detail = err_obj.get("message") or str(err_obj)
+                        elif err_obj is not None:
+                            err_detail = str(err_obj)
                     except Exception:
-                        err_detail = resp.text[:300].strip()
+                        pass
+
+                    if not err_detail:
+                        err_detail = resp.text[:400].strip()
 
                     err_detail = self._sanitize(err_detail)
                     detail_str = f": {err_detail}" if err_detail else ""

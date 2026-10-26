@@ -262,3 +262,34 @@ def test_probe_run_unknown_source_raises(
             prompts_path=temp_prompt_file,
             client=ReplayClient(),
         )
+
+
+def test_probe_run_failed_records_error_message(
+    test_engine: Engine,
+    seeded_source: str,
+    temp_prompt_file: Path,
+) -> None:
+    """When all prompts fail, status=failed and error_message is saved to db and summary."""
+    class AlwaysFailingClient:
+        def probe(self, prompt: str, temperature: float = 0.7) -> str:
+            raise RuntimeError("LLM request failed with HTTP 404: model not found")
+
+    summaries = run_probe(
+        engine=test_engine,
+        source_name=seeded_source,
+        prompts_path=temp_prompt_file,
+        client=AlwaysFailingClient(),
+    )
+
+    assert len(summaries) == 1
+    s = summaries[0]
+    assert s.status == "failed"
+    assert s.prompts_succeeded == 0
+    assert s.error_message is not None
+    assert "HTTP 404: model not found" in s.error_message
+
+    run_row = ProbeRunsRepository(test_engine).get_by_id(s.run_id)
+    assert run_row is not None
+    assert run_row.status == "failed"
+    assert run_row.error_message is not None
+    assert "HTTP 404: model not found" in run_row.error_message

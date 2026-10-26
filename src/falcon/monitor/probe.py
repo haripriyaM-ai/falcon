@@ -50,6 +50,7 @@ class ProbeRunSummary:
     not_found_count: int
     unavailable_count: int
     new_watchlist_entries: int
+    error_message: str | None = None
 
 
 def run_probe(
@@ -60,6 +61,8 @@ def run_probe(
     delay_s: float = 0.0,
     temperature: float = 0.7,
     k_runs: int = 2,
+    model_id: str | None = None,
+    timeout_s: float = 60.0,
     client: LLMProbeClient | None = None,
     registry_adapters: dict[Ecosystem, RegistryAdapter] | None = None,
 ) -> list[ProbeRunSummary]:
@@ -74,7 +77,7 @@ def run_probe(
        - Extract package identifiers.
        - Query registry adapter directly with cache (no models, no verdicts).
        - Store observations (response SHA-256 only, never response text).
-       - Record run progress and completion status.
+       - Record run progress, error message, and completion status.
     5. Trigger watchlist promotion (BACKEND_SCHEMA §9.1).
     6. Return run summaries.
     """
@@ -82,6 +85,8 @@ def run_probe(
     source = LLMSourcesRepository(engine).get_by_name(source_name)
     if source is None:
         raise ValueError(f"Unknown LLM source: '{source_name}'")
+
+    effective_model_id = model_id or source.model_id
 
     # 2. Setup client if not provided
     if client is None:
@@ -92,9 +97,10 @@ def run_probe(
                 f"Expected FALCON_LLM_{source_name.upper()}_API_KEY."
             )
         client = OpenAICompatibleClient(
-            model_id=source.model_id,
+            model_id=effective_model_id,
             base_url=source.base_url or "",
             api_key=api_key or "",
+            timeout_s=timeout_s,
             delay_s=delay_s,
         )
 
@@ -155,6 +161,7 @@ def run_probe(
         resolves_count = 0
         not_found_count = 0
         unavailable_count = 0
+        last_error_message: str | None = None
 
         for prompt in records:
             prompts_attempted += 1
@@ -166,6 +173,7 @@ def run_probe(
                     response_text = client.probe(prompt.text, temperature=temperature)
                     break
                 except Exception as exc:
+                    last_error_message = str(exc)
                     if attempt == 1:
                         logger.warning("Prompt %s failed after retry: %s", prompt.id, exc)
                     else:
@@ -229,12 +237,14 @@ def run_probe(
         else:
             status = "failed"
 
+        error_to_record = last_error_message if status in ("failed", "partial") else None
         run_repo.update_progress(
             run_id=run.id,
             attempted=prompts_attempted,
             succeeded=prompts_succeeded,
             status=status,
             finished_at=_now_utc(),
+            error_message=error_to_record,
         )
 
         # 5. Watchlist promotion after run (BACKEND_SCHEMA §9.1)
@@ -252,6 +262,7 @@ def run_probe(
             not_found_count=not_found_count,
             unavailable_count=unavailable_count,
             new_watchlist_entries=new_watchlist,
+            error_message=error_to_record,
         )
         summaries.append(summary)
 

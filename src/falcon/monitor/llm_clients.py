@@ -78,7 +78,7 @@ class OpenAICompatibleClient:
         base_url: str,
         model_id: str,
         api_key: str,
-        timeout_s: float = 30.0,
+        timeout_s: float = 60.0,
         delay_s: float = 0.0,
     ) -> None:
         self.base_url = base_url.rstrip("/")
@@ -86,6 +86,12 @@ class OpenAICompatibleClient:
         self._api_key = api_key
         self.timeout_s = timeout_s
         self.delay_s = delay_s
+
+    def _sanitize(self, text: str) -> str:
+        """Ensure secret keys are never included in error strings or logs (TRD §14)."""
+        if self._api_key and len(self._api_key) >= 6:
+            return text.replace(self._api_key, "[REDACTED_API_KEY]")
+        return text
 
     def probe(self, prompt: str, temperature: float = 0.7) -> str:
         """Execute chat completion request with one retry on failure."""
@@ -137,7 +143,7 @@ class OpenAICompatibleClient:
                         time.sleep(wait_time)
                         continue
 
-                    # Server error (5xx) or other transient error on first attempt
+                    # Server error (5xx) on first attempt: retry once
                     if resp.status_code >= 500 and attempt == 0:
                         logger.warning(
                             "Transient server error %d for model %s. Retrying...",
@@ -147,10 +153,26 @@ class OpenAICompatibleClient:
                         time.sleep(0.5)
                         continue
 
-                    # Unsuccessful response
-                    raise ProbeClientError(
-                        f"LLM request to '{self.model_id}' failed with HTTP {resp.status_code}"
+                    # Unsuccessful response: extract server error message
+                    err_detail = ""
+                    try:
+                        err_body = resp.json()
+                        if isinstance(err_body, dict) and "error" in err_body:
+                            err_obj = err_body["error"]
+                            if isinstance(err_obj, dict):
+                                err_detail = err_obj.get("message") or str(err_obj)
+                            else:
+                                err_detail = str(err_obj)
+                    except Exception:
+                        err_detail = resp.text[:300].strip()
+
+                    err_detail = self._sanitize(err_detail)
+                    detail_str = f": {err_detail}" if err_detail else ""
+                    msg = (
+                        f"LLM request to '{self.model_id}' failed with HTTP "
+                        f"{resp.status_code}{detail_str}"
                     )
+                    raise ProbeClientError(msg)
 
                 except (httpx.TimeoutException, httpx.NetworkError) as exc:
                     last_error = exc
@@ -171,6 +193,8 @@ class OpenAICompatibleClient:
                         continue
 
         err_type = type(last_error).__name__ if last_error else "UnknownError"
+        err_msg = self._sanitize(str(last_error)) if last_error else ""
+        detail = f" ({err_msg})" if err_msg else ""
         raise ProbeClientError(
-            f"LLM request to model '{self.model_id}' failed after 1 retry: {err_type}"
+            f"LLM request to model '{self.model_id}' failed after 1 retry: {err_type}{detail}"
         ) from last_error

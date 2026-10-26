@@ -55,6 +55,13 @@ def test_repositories_crud(tmp_path: Path) -> None:
     assert src in llm_repo.list_all()
     assert len(llm_repo.list_all()) == 3  # 2 seeded (gemini, gemma) + 1 added
 
+    # Update source
+    assert llm_repo.update("local-open-1", model_id="deepseek-coder-v2") is True
+    updated_src = llm_repo.get_by_name("local-open-1")
+    assert updated_src is not None
+    assert updated_src.model_id == "deepseek-coder-v2"
+    assert llm_repo.update("nonexistent", model_id="foo") is False
+
     # 2. Dataset Snapshots
     snap_repo = DatasetSnapshotsRepository(engine)
     snap = snap_repo.create(

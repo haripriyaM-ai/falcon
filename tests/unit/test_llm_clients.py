@@ -122,3 +122,27 @@ def test_openai_compatible_client_fails_after_single_retry() -> None:
     assert route.call_count == 2  # 1 initial + 1 retry
     # Crucial: verify secret key is never leaked in the error message
     assert "SUPER_SECRET_TOKEN_XYZ" not in str(exc_info.value)
+
+
+@respx.mock
+def test_openai_compatible_client_surfaces_error_detail() -> None:
+    """Client surfaces structured error message from API response (e.g. 404 model not found)."""
+    base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
+    endpoint = f"{base_url}/chat/completions"
+
+    respx.post(endpoint).respond(
+        status_code=404,
+        json={"error": {"code": 404, "message": "models/nonexistent is not found"}},
+    )
+
+    client = OpenAICompatibleClient(
+        base_url=base_url,
+        model_id="nonexistent",
+        api_key="my-key",
+    )
+
+    with pytest.raises(ProbeClientError) as exc_info:
+        client.probe("Hello")
+
+    assert "HTTP 404" in str(exc_info.value)
+    assert "models/nonexistent is not found" in str(exc_info.value)

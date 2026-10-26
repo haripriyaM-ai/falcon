@@ -151,3 +151,56 @@ def test_cli_monitor_run_unknown_source_exits_2(test_db_path: Path) -> None:
     )
     assert res.exit_code == 2
     assert "Unknown LLM source" in res.stderr
+
+
+def test_cli_monitor_update_source(test_db_path: Path) -> None:
+    """falcon monitor update-source modifies existing source configuration."""
+    res = runner.invoke(
+        app,
+        [
+            "monitor",
+            "update-source",
+            "--name",
+            "gemini",
+            "--model-id",
+            "gemini-1.5-flash",
+            "--db",
+            str(test_db_path),
+        ],
+    )
+    assert res.exit_code == 0
+    assert "Updated source 'gemini'" in res.stdout
+
+    engine = get_engine(test_db_path)
+    repo = LLMSourcesRepository(engine)
+    updated = repo.get_by_name("gemini")
+    assert updated is not None
+    assert updated.model_id == "gemini-1.5-flash"
+
+
+def test_cli_monitor_add_source_with_update_flag(test_db_path: Path) -> None:
+    """falcon monitor add-source with --update modifies an existing source."""
+    res = runner.invoke(
+        app,
+        [
+            "monitor",
+            "add-source",
+            "--name",
+            "gemma",
+            "--kind",
+            "open_source",
+            "--model-id",
+            "gemma-2-9b-it",
+            "--update",
+            "--db",
+            str(test_db_path),
+        ],
+    )
+    assert res.exit_code == 0
+    assert "Updated source 'gemma'" in res.stdout
+
+    engine = get_engine(test_db_path)
+    repo = LLMSourcesRepository(engine)
+    updated = repo.get_by_name("gemma")
+    assert updated is not None
+    assert updated.model_id == "gemma-2-9b-it"

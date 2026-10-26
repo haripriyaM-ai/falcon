@@ -80,6 +80,45 @@ class LLMSourcesRepository:
             )
             return [LlmSourceRow(*r) for r in cursor.fetchall()]
 
+    def update(
+        self,
+        name: str,
+        *,
+        kind: str | None = None,
+        model_id: str | None = None,
+        provider: str | None = None,
+        base_url: str | None = None,
+    ) -> bool:
+        """Update an existing LLM source by name."""
+        fields: list[str] = []
+        values: list[str] = []
+        if kind is not None:
+            fields.append("kind = ?")
+            values.append(kind)
+        if model_id is not None:
+            fields.append("model_id = ?")
+            values.append(model_id)
+        if provider is not None:
+            fields.append("provider = ?")
+            values.append(provider)
+        if base_url is not None:
+            fields.append("base_url = ?")
+            values.append(base_url)
+
+        if not fields:
+            return False
+
+        values.append(name)
+        with self.engine.connect() as conn:
+            cursor = conn.connection.cursor()
+            cursor.execute(
+                f"UPDATE llm_sources SET {', '.join(fields)} WHERE name = ?",
+                tuple(values),
+            )
+            updated = cursor.rowcount > 0
+            conn.connection.commit()
+            return updated
+
 
 class DatasetSnapshotsRepository:
     def __init__(self, engine: Engine) -> None:

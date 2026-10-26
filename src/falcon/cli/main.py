@@ -322,6 +322,12 @@ def monitor_run_command(
     limit: Optional[int] = typer.Option(None, "--limit", help="Max prompts to query"),
     delay: float = typer.Option(0.0, "--delay", help="Delay between requests in seconds"),
     temperature: float = typer.Option(0.7, "--temperature", help="Probe sampling temperature"),
+    model_id: Optional[str] = typer.Option(
+        None, "--model-id", help="Override LLM model identifier for this probe run"
+    ),
+    timeout: float = typer.Option(
+        60.0, "--timeout", help="HTTP timeout in seconds for LLM probe requests"
+    ),
     db: Optional[Path] = typer.Option(None, "--db", help="Path to SQLite database file"),
 ) -> None:
     """Execute proactive monitor run for an LLM source (APP_FLOW F8.1)."""
@@ -338,6 +344,8 @@ def monitor_run_command(
             limit=limit,
             delay_s=delay,
             temperature=temperature,
+            model_id=model_id,
+            timeout_s=timeout,
         )
     except ValueError as exc:
         typer.echo(f"Error: {exc}", err=True)
@@ -351,8 +359,10 @@ def monitor_run_command(
 
     total_succeeded = sum(s.prompts_succeeded for s in summaries)
     for s in summaries:
+        err_line = f"  Error: {s.error_message}\n" if s.error_message else ""
         typer.echo(
             f"Run {s.run_id} ({s.source} / {s.ecosystem}): status={s.status}\n"
+            f"{err_line}"
             f"  Prompts: {s.prompts_succeeded}/{s.prompts_attempted} succeeded\n"
             f"  Identifiers extracted: {s.identifiers_extracted}\n"
             f"  Resolutions: {s.resolves_count} resolves, {s.not_found_count} not_found, "
@@ -410,6 +420,7 @@ def monitor_status_command(
                     "prompts_succeeded": r.prompts_succeeded,
                     "started_at": r.started_at,
                     "finished_at": r.finished_at,
+                    "error_message": r.error_message,
                 }
                 for r in report.last_runs
             ],
@@ -443,9 +454,11 @@ def monitor_status_command(
         typer.echo("  (no runs recorded)")
     else:
         for r in report.last_runs:
+            err_suffix = f" [error: {r.error_message}]" if r.error_message else ""
             typer.echo(
                 f"  - {r.source_name} ({r.ecosystem}): {r.status} "
-                f"({r.prompts_succeeded}/{r.prompts_attempted} succeeded) [{r.started_at}]"
+                f"({r.prompts_succeeded}/{r.prompts_attempted} succeeded)"
+                f"{err_suffix} [{r.started_at}]"
             )
 
     typer.echo("\nWatchlist counts:")
@@ -472,6 +485,7 @@ def monitor_add_source_command(
     model_id: str = typer.Option(..., "--model-id", help="Model identifier"),
     base_url: Optional[str] = typer.Option(None, "--base-url", help="OpenAI-compatible base URL"),
     provider: Optional[str] = typer.Option(None, "--provider", help="Provider name (e.g. google)"),
+    update: bool = typer.Option(False, "--update", "-u", help="Update source if it already exists"),
     db: Optional[Path] = typer.Option(None, "--db", help="Path to SQLite database file"),
 ) -> None:
     """Register an LLM source in llm_sources (TODO(decision): CLI source registration)."""
@@ -491,7 +505,20 @@ def monitor_add_source_command(
     repo = LLMSourcesRepository(engine)
     existing = repo.get_by_name(name)
     if existing is not None:
-        typer.echo(f"Source '{name}' is already registered (id={existing.id}).")
+        if update:
+            repo.update(
+                name=name,
+                kind=clean_kind,
+                model_id=model_id,
+                base_url=base_url,
+                provider=provider,
+            )
+            typer.echo(f"Updated source '{name}' (model_id={model_id}).")
+            return
+        typer.echo(
+            f"Source '{name}' is already registered (id={existing.id}). "
+            f"Use --update to modify."
+        )
         return
 
     row = repo.create(
@@ -507,6 +534,46 @@ def monitor_add_source_command(
     )
     typer.echo(msg)
 
+
+@monitor_app.command("update-source")
+def monitor_update_source_command(
+    name: str = typer.Option(..., "--name", help="Handle for the source to update"),
+    model_id: Optional[str] = typer.Option(None, "--model-id", help="New model identifier"),
+    kind: Optional[str] = typer.Option(None, "--kind", help="Kind: commercial or open_source"),
+    base_url: Optional[str] = typer.Option(None, "--base-url", help="OpenAI-compatible base URL"),
+    provider: Optional[str] = typer.Option(None, "--provider", help="Provider name"),
+    db: Optional[Path] = typer.Option(None, "--db", help="Path to SQLite database file"),
+) -> None:
+    """Update an existing LLM source in llm_sources."""
+    cfg = load_config()
+    target_db = db or Path(cfg.db_path)
+    engine = get_engine(target_db)
+    run_migrations(engine)
+
+    repo = LLMSourcesRepository(engine)
+    existing = repo.get_by_name(name)
+    if existing is None:
+        typer.echo(f"Error: Unknown source '{name}'.", err=True)
+        raise typer.Exit(code=2)
+
+    clean_kind = None
+    if kind is not None:
+        clean_kind = kind.strip().lower()
+        if clean_kind not in ("commercial", "open_source"):
+            typer.echo(f"Error: Invalid kind '{kind}'.", err=True)
+            raise typer.Exit(code=2)
+
+    updated = repo.update(
+        name=name,
+        kind=clean_kind,
+        model_id=model_id,
+        base_url=base_url,
+        provider=provider,
+    )
+    if updated:
+        typer.echo(f"Updated source '{name}'.")
+    else:
+        typer.echo(f"No changes made to source '{name}'.")
 
 app.add_typer(monitor_app, name="monitor")
 

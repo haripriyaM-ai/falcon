@@ -48,6 +48,7 @@ class LastRunSummary:
     prompts_succeeded: int
     started_at: str
     finished_at: str | None
+    error_message: str | None = None
 
 
 @dataclass(frozen=True)
@@ -145,7 +146,7 @@ def get_watchlist_status(engine: Engine) -> WatchlistStatusReport:
         # 1. Last runs per source and ecosystem
         cursor.execute(
             """SELECT s.name, r.ecosystem, r.status, r.prompts_attempted,
-                      r.prompts_succeeded, r.started_at, r.finished_at
+                      r.prompts_succeeded, r.started_at, r.finished_at, r.error_message
                FROM probe_runs r
                JOIN llm_sources s ON s.id = r.llm_source_id
                WHERE r.id IN (
@@ -162,6 +163,7 @@ def get_watchlist_status(engine: Engine) -> WatchlistStatusReport:
                 prompts_succeeded=row[4],
                 started_at=row[5],
                 finished_at=row[6],
+                error_message=row[7],
             )
             for row in cursor.fetchall()
         ]

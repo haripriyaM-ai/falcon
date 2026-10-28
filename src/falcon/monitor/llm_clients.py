@@ -30,10 +30,15 @@ def get_api_key_for_source(source_name: str) -> str | None:
 
     Rule: FALCON_LLM_<NAME upper-cased, non-alphanumeric replaced with underscore>_API_KEY.
     Keys are never stored or logged (TRD §14).
+    Fallback: For variant source names (e.g. gemini-flash-lite), fall back to base prefix
+    (e.g. FALCON_LLM_GEMINI_API_KEY).
     """
     cleaned = re.sub(r"[^A-Za-z0-9]", "_", source_name).upper()
     env_var = f"FALCON_LLM_{cleaned}_API_KEY"
     val = os.environ.get(env_var)
+    if not val and "_" in cleaned:
+        prefix = cleaned.split("_")[0]
+        val = os.environ.get(f"FALCON_LLM_{prefix}_API_KEY")
     if val is not None:
         val = val.strip().strip("'\"")
     return val

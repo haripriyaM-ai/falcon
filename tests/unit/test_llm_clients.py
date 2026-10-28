@@ -23,6 +23,7 @@ def test_get_api_key_for_source_naming_rule() -> None:
         "FALCON_LLM_LOCAL_MODEL_API_KEY": "local-secret-789",
     }):
         assert get_api_key_for_source("gemini") == "gemini-secret-123"
+        assert get_api_key_for_source("gemini-flash-lite") == "gemini-secret-123"
         assert get_api_key_for_source("gemma") == "gemma-secret-456"
         assert get_api_key_for_source("local-model") == "local-secret-789"
         assert get_api_key_for_source("unknown") is None

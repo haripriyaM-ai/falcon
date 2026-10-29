@@ -6,6 +6,7 @@ import logging
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Callable
 
 from sqlalchemy import Engine
 
@@ -51,6 +52,8 @@ class ProbeRunSummary:
     unavailable_count: int
     new_watchlist_entries: int
     error_message: str | None = None
+    model_id_used: str | None = None
+    failure_summary: str | None = None
 
 
 def run_probe(
@@ -63,8 +66,10 @@ def run_probe(
     k_runs: int = 2,
     model_id: str | None = None,
     timeout_s: float = 60.0,
+    max_retries: int = 5,
     client: LLMProbeClient | None = None,
     registry_adapters: dict[Ecosystem, RegistryAdapter] | None = None,
+    on_progress: Callable[[str, int, int, int, str], None] | None = None,
 ) -> list[ProbeRunSummary]:
     """Execute proactive monitor run (APP_FLOW F8.1).
 
@@ -73,11 +78,11 @@ def run_probe(
     2. Check API key (if client not provided).
     3. Select prompt file(s).
     4. For each prompt file, execute probe run:
-       - Query each prompt up to limit (1 retry on error).
+       - Query each prompt up to limit (retrying transient failures).
        - Extract package identifiers.
        - Query registry adapter directly with cache (no models, no verdicts).
        - Store observations (response SHA-256 only, never response text).
-       - Record run progress, error message, and completion status.
+       - Record run progress, error message, failure summary, and completion status.
     5. Trigger watchlist promotion (BACKEND_SCHEMA §9.1).
     6. Return run summaries.
     """
@@ -102,6 +107,7 @@ def run_probe(
             api_key=api_key or "",
             timeout_s=timeout_s,
             delay_s=delay_s,
+            max_retries=max_retries,
         )
 
     # 3. Select prompt files
@@ -144,6 +150,7 @@ def run_probe(
             temperature=temperature,
             status="running",
             started_at=_now_utc(),
+            model_id_used=effective_model_id,
         )
 
         # Setup registry adapter for this ecosystem
@@ -162,72 +169,116 @@ def run_probe(
         not_found_count = 0
         unavailable_count = 0
         last_error_message: str | None = None
+        prompt_failures: list[str] = []
 
-        for prompt in records:
-            prompts_attempted += 1
+        try:
+            for prompt in records:
+                prompts_attempted += 1
 
-            # Query with one retry on failure (APP_FLOW F8.1 step 3)
-            response_text: str | None = None
-            for attempt in range(2):
+                # Query client (retries transient errors up to max_retries internally)
+                response_text: str | None = None
                 try:
                     response_text = client.probe(prompt.text, temperature=temperature)
-                    break
                 except Exception as exc:
                     last_error_message = str(exc)
-                    if attempt == 1:
-                        logger.warning("Prompt %s failed after retry: %s", prompt.id, exc)
-                    else:
-                        logger.info("Prompt %s attempt 1 failed, retrying: %s", prompt.id, exc)
+                    prompt_failures.append(str(exc))
+                    logger.warning("Prompt %s failed: %s", prompt.id, exc)
 
-            if response_text is None:
-                continue
+                if response_text is None:
+                    if on_progress is not None:
+                        on_progress(
+                            ecosystem.value,
+                            prompts_attempted,
+                            len(records),
+                            identifiers_extracted,
+                            prompt.id,
+                        )
+                    continue
 
-            prompts_succeeded += 1
-            response_sha = hashlib.sha256(response_text.encode("utf-8")).hexdigest()
+                prompts_succeeded += 1
+                response_sha = hashlib.sha256(response_text.encode("utf-8")).hexdigest()
 
-            # Extract identifiers (TRD §10, APP_FLOW F8.1 step 4)
-            extracted = extract_identifiers(response_text, ecosystem)
+                # Extract identifiers (TRD §10, APP_FLOW F8.1 step 4)
+                extracted = extract_identifiers(response_text, ecosystem)
 
-            for item in extracted:
-                norm = item.normalized
+                for item in extracted:
+                    norm = item.normalized
 
-                # Registry lookup (once per run per identifier, step 5)
-                if norm not in run_registry_cache:
+                    # Registry lookup (once per run per identifier, step 5)
+                    if norm not in run_registry_cache:
+                        try:
+                            res = adapter.lookup(norm, bypass_cache=False)
+                            run_registry_cache[norm] = res.resolution
+                        except Exception as exc:
+                            logger.warning("Registry lookup failed for %s: %s", norm, exc)
+                            run_registry_cache[norm] = Resolution.UNAVAILABLE
+
+                    resolution = run_registry_cache[norm]
+
+                    # Store observation (never stores response text, A38)
                     try:
-                        res = adapter.lookup(norm, bypass_cache=False)
-                        run_registry_cache[norm] = res.resolution
+                        obs_repo.create(
+                            probe_run_id=run.id,
+                            prompt_id=prompt.id,
+                            prompt_category=prompt.category,
+                            response_sha256=response_sha,
+                            raw_identifier=item.raw,
+                            normalized_name=norm,
+                            ecosystem=ecosystem.value,
+                            resolution_at_probe=resolution.value,
+                        )
+                        identifiers_extracted += 1
+                        if resolution == Resolution.RESOLVES:
+                            resolves_count += 1
+                        elif resolution == Resolution.NOT_FOUND:
+                            not_found_count += 1
+                        elif resolution == Resolution.UNAVAILABLE:
+                            unavailable_count += 1
                     except Exception as exc:
-                        logger.warning("Registry lookup failed for %s: %s", norm, exc)
-                        run_registry_cache[norm] = Resolution.UNAVAILABLE
+                        logger.debug(
+                            "Duplicate observation skipped for %s in prompt %s: %s",
+                            norm,
+                            prompt.id,
+                            exc,
+                        )
 
-                resolution = run_registry_cache[norm]
-
-                # Store observation (never stores response text, A38)
-                try:
-                    obs_repo.create(
-                        probe_run_id=run.id,
-                        prompt_id=prompt.id,
-                        prompt_category=prompt.category,
-                        response_sha256=response_sha,
-                        raw_identifier=item.raw,
-                        normalized_name=norm,
-                        ecosystem=ecosystem.value,
-                        resolution_at_probe=resolution.value,
-                    )
-                    identifiers_extracted += 1
-                    if resolution == Resolution.RESOLVES:
-                        resolves_count += 1
-                    elif resolution == Resolution.NOT_FOUND:
-                        not_found_count += 1
-                    elif resolution == Resolution.UNAVAILABLE:
-                        unavailable_count += 1
-                except Exception as exc:
-                    logger.debug(
-                        "Duplicate observation skipped for %s in prompt %s: %s",
-                        norm,
+                if on_progress is not None:
+                    on_progress(
+                        ecosystem.value,
+                        prompts_attempted,
+                        len(records),
+                        identifiers_extracted,
                         prompt.id,
-                        exc,
                     )
+        except KeyboardInterrupt:
+            status = "partial" if prompts_succeeded > 0 else "failed"
+            interrupted_err = (
+                f"Interrupted by user ({prompts_succeeded}/{prompts_attempted} succeeded)"
+            )
+            run_repo.update_progress(
+                run_id=run.id,
+                attempted=prompts_attempted,
+                succeeded=prompts_succeeded,
+                status=status,
+                finished_at=_now_utc(),
+                error_message=interrupted_err,
+            )
+            promote_to_watchlist(engine, k=k_runs)
+            raise
+
+        # Build one-line summary of failure reasons (Requirement 3)
+        failure_summary: str | None = None
+        if prompt_failures:
+            counts: dict[str, int] = {}
+            for f in prompt_failures:
+                counts[f] = counts.get(f, 0) + 1
+            summary_parts = [
+                f"{cnt}x '{reason}'" if cnt > 1 else f"'{reason}'"
+                for reason, cnt in counts.items()
+            ]
+            failure_summary = "; ".join(summary_parts)
+            if len(failure_summary) > 500:
+                failure_summary = failure_summary[:497] + "..."
 
         # Determine run status (APP_FLOW F8.1 step 7)
         if prompts_succeeded == prompts_attempted and prompts_attempted > 0:
@@ -237,7 +288,15 @@ def run_probe(
         else:
             status = "failed"
 
-        error_to_record = last_error_message if status in ("failed", "partial") else None
+        # Requirement 1: probe_runs.error_message must be filled for every failed or partial run
+        error_to_record: str | None = None
+        if status in ("failed", "partial"):
+            error_to_record = (
+                failure_summary
+                or last_error_message
+                or f"Run finished as {status} ({prompts_succeeded}/{prompts_attempted} succeeded)"
+            )
+
         run_repo.update_progress(
             run_id=run.id,
             attempted=prompts_attempted,
@@ -263,6 +322,8 @@ def run_probe(
             unavailable_count=unavailable_count,
             new_watchlist_entries=new_watchlist,
             error_message=error_to_record,
+            model_id_used=effective_model_id,
+            failure_summary=failure_summary,
         )
         summaries.append(summary)
 

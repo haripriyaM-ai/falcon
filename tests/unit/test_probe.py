@@ -293,3 +293,88 @@ def test_probe_run_failed_records_error_message(
     assert run_row.status == "failed"
     assert run_row.error_message is not None
     assert "HTTP 404: model not found" in run_row.error_message
+
+
+def test_probe_run_records_model_id_used(
+    test_engine: Engine,
+    seeded_source: str,
+    temp_prompt_file: Path,
+) -> None:
+    """Probe run records effective model_id_used in probe_runs row and summary."""
+    replay = ReplayClient(default_response="pip install requests")
+    mock_adapter = MockRegistryAdapter({"requests": Resolution.RESOLVES})
+
+    # Default model from source
+    summaries = run_probe(
+        engine=test_engine,
+        source_name=seeded_source,
+        prompts_path=temp_prompt_file,
+        limit=1,
+        client=replay,
+        registry_adapters={Ecosystem.PYPI: mock_adapter},
+    )
+    assert len(summaries) == 1
+    assert summaries[0].model_id_used == "test-model-v1"
+
+    run_row = ProbeRunsRepository(test_engine).get_by_id(summaries[0].run_id)
+    assert run_row is not None
+    assert run_row.model_id_used == "test-model-v1"
+
+    # Override model via model_id arg
+    summaries_override = run_probe(
+        engine=test_engine,
+        source_name=seeded_source,
+        model_id="custom-override-v2",
+        prompts_path=temp_prompt_file,
+        limit=1,
+        client=replay,
+        registry_adapters={Ecosystem.PYPI: mock_adapter},
+    )
+    assert len(summaries_override) == 1
+    assert summaries_override[0].model_id_used == "custom-override-v2"
+
+    run_row_override = ProbeRunsRepository(test_engine).get_by_id(
+        summaries_override[0].run_id
+    )
+    assert run_row_override is not None
+    assert run_row_override.model_id_used == "custom-override-v2"
+
+
+def test_probe_run_partial_records_failure_summary(
+    test_engine: Engine,
+    seeded_source: str,
+    temp_prompt_file: Path,
+) -> None:
+    """Partial probe run records failure_summary in summary and error_message in db."""
+    class OneFailClient:
+        def __init__(self) -> None:
+            self.count = 0
+
+        def probe(self, prompt: str, temperature: float = 0.7) -> str:
+            self.count += 1
+            if self.count == 1:
+                return "pip install requests"
+            raise RuntimeError("Rate limit hit")
+
+    mock_adapter = MockRegistryAdapter({"requests": Resolution.RESOLVES})
+
+    summaries = run_probe(
+        engine=test_engine,
+        source_name=seeded_source,
+        prompts_path=temp_prompt_file,
+        client=OneFailClient(),
+        registry_adapters={Ecosystem.PYPI: mock_adapter},
+    )
+
+    assert len(summaries) == 1
+    s = summaries[0]
+    assert s.status == "partial"
+    assert s.failure_summary is not None
+    assert "Rate limit hit" in s.failure_summary
+    assert s.error_message is not None
+
+    run_row = ProbeRunsRepository(test_engine).get_by_id(s.run_id)
+    assert run_row is not None
+    assert run_row.status == "partial"
+    assert run_row.error_message is not None
+    assert "Rate limit hit" in run_row.error_message

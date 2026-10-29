@@ -50,8 +50,10 @@ Applied in numeric order by the runner in `storage/db.py` (reads `schema_version
 |---|---|
 | `001_init.sql` | `schema_version`, then §2, §4, §3, §5 tables and indexes in the dependency order of §8 |
 | `002_seed_defaults.sql` | Default `fusion_configs` row (§8.2) |
+| `003_seed_llm_sources.sql` | Default `llm_sources` seeds (gemini, gemma) |
+| `004_probe_runs_model_id_used.sql` | Add `model_id_used` column to `probe_runs` (P5-fix) |
 
-Never edit an applied migration; add `003_*.sql`.
+Never edit an applied migration; add `005_*.sql`.
 
 ---
 
@@ -378,12 +380,13 @@ CREATE TABLE probe_runs (
   error_message      TEXT,
   started_at         TEXT NOT NULL,
   finished_at        TEXT,
+  model_id_used      TEXT,                                                   -- model_id active during run (004 migration)
   CHECK (prompts_succeeded <= prompts_attempted),
   CHECK (status = 'running' OR finished_at IS NOT NULL)
 );
 CREATE INDEX ix_probe_runs_llm ON probe_runs (llm_source_id, ecosystem);
 ```
-`completed` = all prompts succeeded; `partial` = some failed; `failed` = none succeeded or aborted.
+`completed` = all prompts succeeded; `partial` = some failed; `failed` = none succeeded or aborted. `model_id_used` records the model identifier actually sent to the endpoint during the run, ensuring historical run provenance is preserved across source reconfigurations.
 
 ### 5.2 `probe_observations`
 One row per distinct normalised identifier per response (TRD §10 extraction). The response text is **not** stored (A38); only its hash.

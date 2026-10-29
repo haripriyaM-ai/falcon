@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from sqlalchemy import Engine
 
@@ -38,6 +38,17 @@ class WatchlistAlertItem:
 
 
 @dataclass(frozen=True)
+class ConfiguredSourceSummary:
+    """Summary of a configured LLM source."""
+
+    name: str
+    kind: str
+    model_id: str
+    base_url: str | None
+    provider: str | None
+
+
+@dataclass(frozen=True)
 class LastRunSummary:
     """Summary of the most recent probe run for a source/ecosystem pair."""
 
@@ -49,6 +60,7 @@ class LastRunSummary:
     started_at: str
     finished_at: str | None
     error_message: str | None = None
+    model_id_used: str | None = None
 
 
 @dataclass(frozen=True)
@@ -58,6 +70,7 @@ class WatchlistStatusReport:
     last_runs: list[LastRunSummary]
     counts: WatchlistCounts
     alerts: list[WatchlistAlertItem]
+    sources: list[ConfiguredSourceSummary] = field(default_factory=list)
 
 
 def promote_to_watchlist(engine: Engine, k: int = 2) -> int:
@@ -146,7 +159,8 @@ def get_watchlist_status(engine: Engine) -> WatchlistStatusReport:
         # 1. Last runs per source and ecosystem
         cursor.execute(
             """SELECT s.name, r.ecosystem, r.status, r.prompts_attempted,
-                      r.prompts_succeeded, r.started_at, r.finished_at, r.error_message
+                      r.prompts_succeeded, r.started_at, r.finished_at, r.error_message,
+                      r.model_id_used
                FROM probe_runs r
                JOIN llm_sources s ON s.id = r.llm_source_id
                WHERE r.id IN (
@@ -164,11 +178,29 @@ def get_watchlist_status(engine: Engine) -> WatchlistStatusReport:
                 started_at=row[5],
                 finished_at=row[6],
                 error_message=row[7],
+                model_id_used=row[8],
             )
             for row in cursor.fetchall()
         ]
 
-        # 2. Counts per status
+        # 2. Configured sources
+        cursor.execute(
+            """SELECT name, kind, model_id, base_url, provider
+               FROM llm_sources
+               ORDER BY id ASC"""
+        )
+        sources = [
+            ConfiguredSourceSummary(
+                name=row[0],
+                kind=row[1],
+                model_id=row[2],
+                base_url=row[3],
+                provider=row[4],
+            )
+            for row in cursor.fetchall()
+        ]
+
+        # 3. Counts per status
         cursor.execute(
             """SELECT status, COUNT(*) FROM watchlist GROUP BY status"""
         )
@@ -183,7 +215,7 @@ def get_watchlist_status(engine: Engine) -> WatchlistStatusReport:
             total=watching_cnt + registered_cnt + dismissed_cnt,
         )
 
-        # 3. Alerts
+        # 4. Alerts
         cursor.execute(
             """SELECT a.id, a.watchlist_id, w.ecosystem, w.normalized_name,
                       w.registered_at, v.tier, v.category, v.explanation, a.created_at
@@ -207,4 +239,6 @@ def get_watchlist_status(engine: Engine) -> WatchlistStatusReport:
             for row in cursor.fetchall()
         ]
 
-    return WatchlistStatusReport(last_runs=last_runs, counts=counts, alerts=alerts)
+    return WatchlistStatusReport(
+        last_runs=last_runs, counts=counts, alerts=alerts, sources=sources
+    )

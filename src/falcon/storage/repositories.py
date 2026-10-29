@@ -119,6 +119,17 @@ class LLMSourcesRepository:
             conn.connection.commit()
             return updated
 
+    def count_runs_for_source(self, source_id: int) -> int:
+        """Count probe_runs recorded for this source ID."""
+        with self.engine.connect() as conn:
+            cursor = conn.connection.cursor()
+            cursor.execute(
+                "SELECT COUNT(*) FROM probe_runs WHERE llm_source_id = ?",
+                (source_id,),
+            )
+            row = cursor.fetchone()
+            return int(row[0]) if row else 0
+
 
 class DatasetSnapshotsRepository:
     def __init__(self, engine: Engine) -> None:
@@ -756,6 +767,7 @@ class ProbeRunsRepository:
         status: str = "running",
         started_at: str | None = None,
         finished_at: str | None = None,
+        model_id_used: str | None = None,
     ) -> ProbeRunRow:
         started_at = started_at or _now_utc()
         if status != "running" and finished_at is None:
@@ -765,16 +777,17 @@ class ProbeRunsRepository:
             cursor.execute(
                 """INSERT INTO probe_runs
                    (llm_source_id, ecosystem, prompts_file, prompts_sha256, temperature,
-                    prompts_attempted, prompts_succeeded, status, started_at, finished_at)
-                   VALUES (?, ?, ?, ?, ?, 0, 0, ?, ?, ?)""",
+                    prompts_attempted, prompts_succeeded, status, started_at, finished_at,
+                    model_id_used)
+                   VALUES (?, ?, ?, ?, ?, 0, 0, ?, ?, ?, ?)""",
                 (llm_source_id, ecosystem, prompts_file, prompts_sha256, temperature,
-                 status, started_at, finished_at),
+                 status, started_at, finished_at, model_id_used),
             )
             row_id = cursor.lastrowid
             conn.connection.commit()
             return ProbeRunRow(
                 row_id, llm_source_id, ecosystem, prompts_file, prompts_sha256,
-                temperature, 0, 0, status, None, started_at, finished_at
+                temperature, 0, 0, status, None, started_at, finished_at, model_id_used
             )
 
     def update_progress(
@@ -806,7 +819,7 @@ class ProbeRunsRepository:
             cursor.execute(
                 """SELECT id, llm_source_id, ecosystem, prompts_file, prompts_sha256,
                           temperature, prompts_attempted, prompts_succeeded, status,
-                          error_message, started_at, finished_at
+                          error_message, started_at, finished_at, model_id_used
                    FROM probe_runs WHERE id = ?""",
                 (run_id,),
             )

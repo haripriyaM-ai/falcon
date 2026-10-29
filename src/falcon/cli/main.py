@@ -328,6 +328,9 @@ def monitor_run_command(
     timeout: float = typer.Option(
         60.0, "--timeout", help="HTTP timeout in seconds for LLM probe requests"
     ),
+    max_retries: int = typer.Option(
+        5, "--max-retries", help="Max retries for transient errors (429, 5xx, network)"
+    ),
     db: Optional[Path] = typer.Option(None, "--db", help="Path to SQLite database file"),
 ) -> None:
     """Execute proactive monitor run for an LLM source (APP_FLOW F8.1)."""
@@ -335,6 +338,12 @@ def monitor_run_command(
     target_db = db or Path(cfg.db_path)
     engine = get_engine(target_db)
     run_migrations(engine)
+
+    def _cli_progress(eco: str, current: int, total: int, extracted: int, pid: str) -> None:
+        typer.echo(
+            f"  [{eco}] prompt {current}/{total} ({pid}) -> {extracted} pkgs found",
+            err=True,
+        )
 
     try:
         summaries = run_probe(
@@ -346,7 +355,12 @@ def monitor_run_command(
             temperature=temperature,
             model_id=model_id,
             timeout_s=timeout,
+            max_retries=max_retries,
+            on_progress=_cli_progress,
         )
+    except KeyboardInterrupt:
+        typer.echo("\nInterrupted by user. Progress saved to database.", err=True)
+        raise typer.Exit(code=130)
     except ValueError as exc:
         typer.echo(f"Error: {exc}", err=True)
         raise typer.Exit(code=2)
@@ -360,9 +374,12 @@ def monitor_run_command(
     total_succeeded = sum(s.prompts_succeeded for s in summaries)
     for s in summaries:
         err_line = f"  Error: {s.error_message}\n" if s.error_message else ""
+        fail_line = f"  Failure summary: {s.failure_summary}\n" if s.failure_summary else ""
+        model_tag = f" [model: {s.model_id_used}]" if s.model_id_used else ""
         typer.echo(
-            f"Run {s.run_id} ({s.source} / {s.ecosystem}): status={s.status}\n"
+            f"Run {s.run_id} ({s.source} / {s.ecosystem}){model_tag}: status={s.status}\n"
             f"{err_line}"
+            f"{fail_line}"
             f"  Prompts: {s.prompts_succeeded}/{s.prompts_attempted} succeeded\n"
             f"  Identifiers extracted: {s.identifiers_extracted}\n"
             f"  Resolutions: {s.resolves_count} resolves, {s.not_found_count} not_found, "
@@ -411,10 +428,21 @@ def monitor_status_command(
     report = get_watchlist_status(engine)
     if is_json:
         data = {
+            "sources": [
+                {
+                    "name": s.name,
+                    "kind": s.kind,
+                    "model_id": s.model_id,
+                    "base_url": s.base_url,
+                    "provider": s.provider,
+                }
+                for s in report.sources
+            ],
             "last_runs": [
                 {
                     "source": r.source_name,
                     "ecosystem": r.ecosystem,
+                    "model_id_used": r.model_id_used,
                     "status": r.status,
                     "prompts_attempted": r.prompts_attempted,
                     "prompts_succeeded": r.prompts_succeeded,
@@ -449,14 +477,25 @@ def monitor_status_command(
         return
 
     typer.echo("=== Falcon Monitoring Status ===")
+
+    typer.echo("\nConfigured LLM sources:")
+    if not report.sources:
+        typer.echo("  (no sources configured)")
+    else:
+        for s in report.sources:
+            base_str = f", base_url={s.base_url}" if s.base_url else ""
+            prov_str = f", provider={s.provider}" if s.provider else ""
+            typer.echo(f"  - {s.name}: model={s.model_id} (kind={s.kind}{prov_str}{base_str})")
+
     typer.echo("\nLast probe runs:")
     if not report.last_runs:
         typer.echo("  (no runs recorded)")
     else:
         for r in report.last_runs:
             err_suffix = f" [error: {r.error_message}]" if r.error_message else ""
+            model_tag = f" [model: {r.model_id_used}]" if r.model_id_used else ""
             typer.echo(
-                f"  - {r.source_name} ({r.ecosystem}): {r.status} "
+                f"  - {r.source_name} ({r.ecosystem}){model_tag}: {r.status} "
                 f"({r.prompts_succeeded}/{r.prompts_attempted} succeeded)"
                 f"{err_suffix} [{r.started_at}]"
             )
@@ -488,7 +527,7 @@ def monitor_add_source_command(
     update: bool = typer.Option(False, "--update", "-u", help="Update source if it already exists"),
     db: Optional[Path] = typer.Option(None, "--db", help="Path to SQLite database file"),
 ) -> None:
-    """Register an LLM source in llm_sources (TODO(decision): CLI source registration)."""
+    """Register a new LLM source in llm_sources (APP_FLOW F8.1, P5-fix)."""
     clean_kind = kind.strip().lower()
     if clean_kind not in ("commercial", "open_source"):
         typer.echo(
@@ -516,10 +555,11 @@ def monitor_add_source_command(
             typer.echo(f"Updated source '{name}' (model_id={model_id}).")
             return
         typer.echo(
-            f"Source '{name}' is already registered (id={existing.id}). "
-            f"Use --update to modify."
+            f"Error: Source '{name}' is already registered (id={existing.id}). "
+            f"Use a different name, pass --update, or use 'falcon monitor update-source'.",
+            err=True,
         )
-        return
+        raise typer.Exit(code=2)
 
     row = repo.create(
         name=name,
@@ -542,6 +582,9 @@ def monitor_update_source_command(
     kind: Optional[str] = typer.Option(None, "--kind", help="Kind: commercial or open_source"),
     base_url: Optional[str] = typer.Option(None, "--base-url", help="OpenAI-compatible base URL"),
     provider: Optional[str] = typer.Option(None, "--provider", help="Provider name"),
+    force: bool = typer.Option(
+        False, "--force", "-f", help="Force update even if source has existing runs"
+    ),
     db: Optional[Path] = typer.Option(None, "--db", help="Path to SQLite database file"),
 ) -> None:
     """Update an existing LLM source in llm_sources."""
@@ -561,6 +604,19 @@ def monitor_update_source_command(
         clean_kind = kind.strip().lower()
         if clean_kind not in ("commercial", "open_source"):
             typer.echo(f"Error: Invalid kind '{kind}'.", err=True)
+            raise typer.Exit(code=2)
+
+    # Refuse to change model_id if source already has probe runs unless --force is given
+    if model_id is not None and model_id != existing.model_id:
+        runs_count = repo.count_runs_for_source(existing.id)
+        if runs_count > 0 and not force:
+            typer.echo(
+                f"Error: Source '{name}' already has {runs_count} probe run(s). "
+                f"Changing model_id would invalidate historical run data. "
+                f"Register a new source with 'falcon monitor add-source' instead, "
+                f"or pass '--force' to override.",
+                err=True,
+            )
             raise typer.Exit(code=2)
 
     updated = repo.update(

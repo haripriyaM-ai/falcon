@@ -176,6 +176,7 @@ class ProbeRunRow:
     error_message: str | None
     started_at: str
     finished_at: str | None
+    model_id_used: str | None = None
 
 
 @dataclass(frozen=True)

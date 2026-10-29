@@ -104,8 +104,8 @@ def test_openai_compatible_client_retry_on_429() -> None:
 
 
 @respx.mock
-def test_openai_compatible_client_fails_after_single_retry() -> None:
-    """Client retries once on 500 error then raises ProbeClientError without secret leakage."""
+def test_openai_compatible_client_fails_after_retries() -> None:
+    """Client retries transient errors up to max_retries then raises without secret leakage."""
     base_url = "https://api.example.com/v1"
     endpoint = f"{base_url}/chat/completions"
 
@@ -115,14 +115,73 @@ def test_openai_compatible_client_fails_after_single_retry() -> None:
         base_url=base_url,
         model_id="test-model",
         api_key="SUPER_SECRET_TOKEN_XYZ",
+        max_retries=2,
+        base_backoff_s=0.001,
     )
 
     with pytest.raises(ProbeClientError) as exc_info:
         client.probe("Test prompt")
 
-    assert route.call_count == 2  # 1 initial + 1 retry
+    assert route.call_count == 3  # 1 initial + 2 retries
     # Crucial: verify secret key is never leaked in the error message
     assert "SUPER_SECRET_TOKEN_XYZ" not in str(exc_info.value)
+    assert "HTTP 500" in str(exc_info.value)
+
+
+@respx.mock
+def test_openai_compatible_client_retries_up_to_5_times() -> None:
+    """Client retries up to 5 times on 503 or 429 by default."""
+    base_url = "https://api.example.com/v1"
+    endpoint = f"{base_url}/chat/completions"
+
+    # 5 transient failures followed by 1 success (6 total calls)
+    route = respx.post(endpoint)
+    route.side_effect = [
+        httpx.Response(503, text="Service Unavailable"),
+        httpx.Response(429, headers={"Retry-After": "0.001"}),
+        httpx.Response(502, text="Bad Gateway"),
+        httpx.Response(504, text="Gateway Timeout"),
+        httpx.Response(500, text="Internal Error"),
+        httpx.Response(200, json={"choices": [{"message": {"content": "Finally succeeded"}}]}),
+    ]
+
+    client = OpenAICompatibleClient(
+        base_url=base_url,
+        model_id="test-model",
+        api_key="my-key",
+        max_retries=5,
+        base_backoff_s=0.001,
+    )
+
+    result = client.probe("Test prompt")
+    assert result == "Finally succeeded"
+    assert route.call_count == 6
+
+
+@respx.mock
+def test_openai_compatible_client_non_transient_no_retry() -> None:
+    """HTTP 400 or 404 does not retry: fails immediately on first attempt."""
+    base_url = "https://api.example.com/v1"
+    endpoint = f"{base_url}/chat/completions"
+
+    route = respx.post(endpoint).respond(
+        status_code=400, json={"error": {"message": "Invalid prompt"}}
+    )
+
+    client = OpenAICompatibleClient(
+        base_url=base_url,
+        model_id="test-model",
+        api_key="my-key",
+        max_retries=5,
+        base_backoff_s=0.001,
+    )
+
+    with pytest.raises(ProbeClientError) as exc_info:
+        client.probe("Test prompt")
+
+    assert route.call_count == 1  # No retries for 400
+    assert "HTTP 400" in str(exc_info.value)
+    assert "Invalid prompt" in str(exc_info.value)
 
 
 @respx.mock

@@ -85,8 +85,8 @@ def test_cli_monitor_add_source(test_db_path: Path) -> None:
             str(test_db_path),
         ],
     )
-    assert res2.exit_code == 0
-    assert "already registered" in res2.stdout
+    assert res2.exit_code == 2
+    assert "already registered" in res2.stderr
 
     # Invalid kind exits 2
     res_invalid = runner.invoke(
@@ -118,6 +118,9 @@ def test_cli_monitor_status(test_db_path: Path) -> None:
     assert res.exit_code == 0
     assert "Falcon Monitoring Status" in res.stdout
     assert "Watching:   1" in res.stdout
+    assert "Configured LLM sources:" in res.stdout
+    assert "gemini" in res.stdout
+    assert "gemini-2.5-flash" in res.stdout
 
     # JSON output
     res_json = runner.invoke(
@@ -126,6 +129,11 @@ def test_cli_monitor_status(test_db_path: Path) -> None:
     assert res_json.exit_code == 0
     data = json.loads(res_json.stdout)
     assert data["counts"]["watching"] == 1
+    assert "sources" in data
+    assert any(
+        s["name"] == "gemini" and s["model_id"] == "gemini-2.5-flash"
+        for s in data["sources"]
+    )
 
     # Dismiss watchlist item
     res_dismiss = runner.invoke(
@@ -176,6 +184,55 @@ def test_cli_monitor_update_source(test_db_path: Path) -> None:
     updated = repo.get_by_name("gemini")
     assert updated is not None
     assert updated.model_id == "gemini-1.5-flash"
+
+    # Create a probe run for gemini to test protection against model_id changes
+    from falcon.storage.repositories import ProbeRunsRepository
+
+    run_repo = ProbeRunsRepository(engine)
+    run_repo.create(
+        llm_source_id=updated.id,
+        ecosystem="pypi",
+        prompts_file="test.jsonl",
+        prompts_sha256="a" * 64,
+        temperature=0.7,
+        status="completed",
+        model_id_used="gemini-1.5-flash",
+    )
+
+    # Attempting to change model_id without --force must fail with exit code 2
+    res_blocked = runner.invoke(
+        app,
+        [
+            "monitor",
+            "update-source",
+            "--name",
+            "gemini",
+            "--model-id",
+            "gemini-3.8-flash",
+            "--db",
+            str(test_db_path),
+        ],
+    )
+    assert res_blocked.exit_code == 2
+    assert "already has 1 probe run(s)" in res_blocked.stderr
+
+    # Changing model_id WITH --force succeeds
+    res_forced = runner.invoke(
+        app,
+        [
+            "monitor",
+            "update-source",
+            "--name",
+            "gemini",
+            "--model-id",
+            "gemini-3.8-flash",
+            "--force",
+            "--db",
+            str(test_db_path),
+        ],
+    )
+    assert res_forced.exit_code == 0
+    assert "Updated source 'gemini'" in res_forced.stdout
 
 
 def test_cli_monitor_add_source_with_update_flag(test_db_path: Path) -> None:

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import logging
 import os
+import random
 import re
 import time
 from typing import Protocol, runtime_checkable
@@ -10,6 +11,8 @@ from typing import Protocol, runtime_checkable
 import httpx
 
 logger = logging.getLogger(__name__)
+
+TRANSIENT_STATUS_CODES = {429, 500, 502, 503, 504}
 
 
 class ProbeClientError(RuntimeError):
@@ -32,6 +35,7 @@ def get_api_key_for_source(source_name: str) -> str | None:
     Keys are never stored or logged (TRD §14).
     Fallback: For variant source names (e.g. gemini-flash-lite), fall back to base prefix
     (e.g. FALCON_LLM_GEMINI_API_KEY).
+    Windows fallback: check User environment in registry if not in os.environ.
     """
     cleaned = re.sub(r"[^A-Za-z0-9]", "_", source_name).upper()
     env_var = f"FALCON_LLM_{cleaned}_API_KEY"
@@ -39,6 +43,23 @@ def get_api_key_for_source(source_name: str) -> str | None:
     if not val and "_" in cleaned:
         prefix = cleaned.split("_")[0]
         val = os.environ.get(f"FALCON_LLM_{prefix}_API_KEY")
+
+    if not val and os.name == "nt":
+        try:
+            import winreg
+
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Environment") as rkey:
+                try:
+                    val = winreg.QueryValueEx(rkey, env_var)[0]
+                except OSError:
+                    if "_" in cleaned:
+                        try:
+                            val = winreg.QueryValueEx(rkey, f"FALCON_LLM_{prefix}_API_KEY")[0]
+                        except OSError:
+                            pass
+        except Exception:
+            pass
+
     if val is not None:
         val = val.strip().strip("'\"")
     return val
@@ -77,7 +98,8 @@ class OpenAICompatibleClient:
     """Client for OpenAI-compatible chat completion endpoints (commercial or self-hosted).
 
     Supports hosted endpoints (e.g. Gemini OpenAI compatibility layer) and local servers.
-    Includes per-request timeout, one retry, HTTP 429 backoff with Retry-After,
+    Includes per-request timeout, exponential backoff with jitter for transient errors
+    (HTTP 429, 500, 502, 503, 504 and network errors), Retry-After honouring,
     and configurable delay between requests.
     """
 
@@ -88,21 +110,73 @@ class OpenAICompatibleClient:
         api_key: str,
         timeout_s: float = 60.0,
         delay_s: float = 0.0,
+        max_retries: int = 5,
+        base_backoff_s: float = 1.0,
+        max_backoff_s: float = 60.0,
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self.model_id = model_id
         self._api_key = api_key
         self.timeout_s = timeout_s
         self.delay_s = delay_s
+        self.max_retries = max_retries
+        self.base_backoff_s = base_backoff_s
+        self.max_backoff_s = max_backoff_s
 
     def _sanitize(self, text: str) -> str:
         """Ensure secret keys are never included in error strings or logs (TRD §14)."""
         if self._api_key and len(self._api_key) >= 6:
-            return text.replace(self._api_key, "[REDACTED_API_KEY]")
+            text = text.replace(self._api_key, "[REDACTED_API_KEY]")
+        for env_k, env_v in os.environ.items():
+            if "API_KEY" in env_k and len(env_v) >= 6:
+                text = text.replace(env_v, "[REDACTED_API_KEY]")
         return text
 
+    def _calculate_backoff(self, resp: httpx.Response | None, attempt: int) -> float:
+        """Compute backoff delay with exponential scaling, jitter, and Retry-After honouring."""
+        wait_s = self.base_backoff_s * (2 ** attempt)
+        if resp is not None:
+            retry_after = resp.headers.get("Retry-After")
+            if retry_after:
+                try:
+                    parsed = float(retry_after.strip())
+                    if parsed >= 0:
+                        wait_s = max(wait_s, parsed)
+                except ValueError:
+                    pass
+        jitter = random.uniform(0.0, 0.5 * wait_s)
+        total_wait = min(wait_s + jitter, self.max_backoff_s)
+        return float(max(total_wait, 0.05))
+
+    def _extract_error_detail(self, resp: httpx.Response) -> str:
+        """Extract a sanitized excerpt of the response error body."""
+        err_detail = ""
+        try:
+            err_body = resp.json()
+            err_obj = None
+            if (
+                isinstance(err_body, list)
+                and err_body
+                and isinstance(err_body[0], dict)
+            ):
+                err_obj = err_body[0].get("error", err_body[0])
+            elif isinstance(err_body, dict):
+                err_obj = err_body.get("error", err_body)
+
+            if isinstance(err_obj, dict):
+                err_detail = err_obj.get("message") or str(err_obj)
+            elif err_obj is not None:
+                err_detail = str(err_obj)
+        except Exception:
+            pass
+
+        if not err_detail:
+            err_detail = resp.text[:300].strip()
+
+        return self._sanitize(err_detail[:300])
+
     def probe(self, prompt: str, temperature: float = 0.7) -> str:
-        """Execute chat completion request with one retry on failure."""
+        """Execute chat completion request with exponential backoff on transient errors."""
         if self.delay_s > 0:
             time.sleep(self.delay_s)
 
@@ -117,10 +191,10 @@ class OpenAICompatibleClient:
             "temperature": temperature,
         }
 
-        # Attempt up to 2 times (1 initial attempt + 1 retry)
-        last_error: Exception | None = None
+        total_attempts = self.max_retries + 1
         with httpx.Client(timeout=self.timeout_s) as client:
-            for attempt in range(2):
+            for attempt in range(total_attempts):
+                is_last_attempt = (attempt == self.max_retries)
                 try:
                     resp = client.post(endpoint, headers=headers, json=payload)
 
@@ -134,59 +208,33 @@ class OpenAICompatibleClient:
                                 return content
                         return ""
 
-                    # Check for rate limiting 429
-                    if resp.status_code == 429 and attempt == 0:
-                        retry_after = resp.headers.get("Retry-After")
-                        wait_time = 1.0
-                        if retry_after:
-                            try:
-                                wait_time = min(max(float(retry_after), 0.01), 60.0)
-                            except ValueError:
-                                wait_time = 1.0
-                        logger.warning(
-                            "Rate limited (429) for model %s. Retrying after %.2fs...",
-                            self.model_id,
-                            wait_time,
-                        )
-                        time.sleep(wait_time)
-                        continue
-
-                    # Server error (5xx) on first attempt: retry once
-                    if resp.status_code >= 500 and attempt == 0:
-                        logger.warning(
-                            "Transient server error %d for model %s. Retrying...",
-                            resp.status_code,
-                            self.model_id,
-                        )
-                        time.sleep(0.5)
-                        continue
-
-                    # Unsuccessful response: extract server error message
-                    err_detail = ""
-                    try:
-                        err_body = resp.json()
-                        err_obj = None
-                        if (
-                            isinstance(err_body, list)
-                            and err_body
-                            and isinstance(err_body[0], dict)
-                        ):
-                            err_obj = err_body[0].get("error", err_body[0])
-                        elif isinstance(err_body, dict):
-                            err_obj = err_body.get("error", err_body)
-
-                        if isinstance(err_obj, dict):
-                            err_detail = err_obj.get("message") or str(err_obj)
-                        elif err_obj is not None:
-                            err_detail = str(err_obj)
-                    except Exception:
-                        pass
-
-                    if not err_detail:
-                        err_detail = resp.text[:400].strip()
-
-                    err_detail = self._sanitize(err_detail)
+                    err_detail = self._extract_error_detail(resp)
                     detail_str = f": {err_detail}" if err_detail else ""
+
+                    # Transient HTTP failure (429, 500, 502, 503, 504)
+                    if resp.status_code in TRANSIENT_STATUS_CODES:
+                        if not is_last_attempt:
+                            sleep_s = self._calculate_backoff(resp, attempt)
+                            logger.warning(
+                                "Transient HTTP %d for model %s (attempt %d/%d). "
+                                "Retrying in %.2fs%s",
+                                resp.status_code,
+                                self.model_id,
+                                attempt + 1,
+                                total_attempts,
+                                sleep_s,
+                                detail_str,
+                            )
+                            time.sleep(sleep_s)
+                            continue
+
+                        msg = (
+                            f"LLM request to '{self.model_id}' failed with HTTP "
+                            f"{resp.status_code} after {self.max_retries} retries{detail_str}"
+                        )
+                        raise ProbeClientError(msg)
+
+                    # Non-transient failure (e.g. 400, 401, 403, 404): fail immediately
                     msg = (
                         f"LLM request to '{self.model_id}' failed with HTTP "
                         f"{resp.status_code}{detail_str}"
@@ -194,26 +242,35 @@ class OpenAICompatibleClient:
                     raise ProbeClientError(msg)
 
                 except (httpx.TimeoutException, httpx.NetworkError) as exc:
-                    last_error = exc
-                    if attempt == 0:
+                    err_type = type(exc).__name__
+                    err_msg = self._sanitize(str(exc))
+                    if not is_last_attempt:
+                        sleep_s = self._calculate_backoff(None, attempt)
                         logger.warning(
-                            "Network/timeout error for model %s: %s. Retrying...",
+                            "Network/timeout error for model %s: %s (attempt %d/%d). "
+                            "Retrying in %.2fs...",
                             self.model_id,
-                            type(exc).__name__,
+                            err_type,
+                            attempt + 1,
+                            total_attempts,
+                            sleep_s,
                         )
-                        time.sleep(0.5)
+                        time.sleep(sleep_s)
                         continue
+
+                    detail = f" ({err_msg})" if err_msg else ""
+                    raise ProbeClientError(
+                        f"LLM request to model '{self.model_id}' failed after "
+                        f"{self.max_retries} retries: {err_type}{detail}"
+                    ) from exc
                 except ProbeClientError:
                     raise
                 except Exception as exc:
-                    last_error = exc
-                    if attempt == 0:
-                        time.sleep(0.5)
-                        continue
+                    err_type = type(exc).__name__
+                    err_msg = self._sanitize(str(exc))
+                    detail = f" ({err_msg})" if err_msg else ""
+                    raise ProbeClientError(
+                        f"Unexpected error for model '{self.model_id}': {err_type}{detail}"
+                    ) from exc
 
-        err_type = type(last_error).__name__ if last_error else "UnknownError"
-        err_msg = self._sanitize(str(last_error)) if last_error else ""
-        detail = f" ({err_msg})" if err_msg else ""
-        raise ProbeClientError(
-            f"LLM request to model '{self.model_id}' failed after 1 retry: {err_type}{detail}"
-        ) from last_error
+        raise ProbeClientError(f"LLM request to model '{self.model_id}' exhausted all attempts.")

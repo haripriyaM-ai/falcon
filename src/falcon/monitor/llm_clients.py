@@ -180,7 +180,8 @@ class OpenAICompatibleClient:
         if self.delay_s > 0:
             time.sleep(self.delay_s)
 
-        endpoint = f"{self.base_url}/chat/completions"
+        base = self.base_url.rstrip("/")
+        endpoint = f"{base}/chat/completions"
         headers = {
             "Authorization": f"Bearer {self._api_key}",
             "Content-Type": "application/json",

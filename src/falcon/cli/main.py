@@ -318,6 +318,9 @@ monitor_app = typer.Typer(
 def monitor_run_command(
     ctx: typer.Context,
     source: str = typer.Option(..., "--source", help="LLM source name (e.g. gemini, gemma)"),
+    ecosystem: Optional[str] = typer.Option(
+        None, "--ecosystem", help="Target ecosystem (pypi, npm)"
+    ),
     prompts: Optional[Path] = typer.Option(None, "--prompts", help="Path to prompts JSONL file"),
     limit: Optional[int] = typer.Option(None, "--limit", help="Max prompts to query"),
     delay: float = typer.Option(0.0, "--delay", help="Delay between requests in seconds"),
@@ -338,6 +341,18 @@ def monitor_run_command(
     target_db = db or Path(cfg.db_path)
     engine = get_engine(target_db)
     run_migrations(engine)
+
+    if ecosystem is not None and prompts is None:
+        eco_clean = ecosystem.strip().lower()
+        candidate = Path(f"data/prompts/prompts_{eco_clean}.jsonl")
+        if candidate.is_file():
+            prompts = candidate
+        else:
+            typer.echo(
+                f"Error: Prompt file for ecosystem '{ecosystem}' not found: {candidate}",
+                err=True,
+            )
+            raise typer.Exit(code=2)
 
     def _cli_progress(eco: str, current: int, total: int, extracted: int, pid: str) -> None:
         typer.echo(

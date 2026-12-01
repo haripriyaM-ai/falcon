@@ -649,6 +649,124 @@ def monitor_update_source_command(
 app.add_typer(monitor_app, name="monitor")
 
 
+# =============================================================================
+# Data Subcommands (TRD §12, APP_FLOW F9, P6-T2)
+# =============================================================================
+
+data_app = typer.Typer(
+    name="data",
+    help="Dataset import, building, and statistics commands (TRD §12, FR-13)",
+    no_args_is_help=True,
+)
+
+
+@data_app.command("import")
+def data_import_command(
+    ctx: typer.Context,
+    source: str = typer.Option(
+        ...,
+        "--source",
+        help="External source tag: external, external_spracklen, or external_depscope",
+    ),
+    file: Path = typer.Option(
+        ...,
+        "--file",
+        help="Path to local external positive list (.txt, .csv, .jsonl, .json)",
+    ),
+    kind: Optional[str] = typer.Option(
+        None,
+        "--kind",
+        help="Tag when --source external: external_spracklen (default) or external_depscope",
+    ),
+    ecosystem: Optional[str] = typer.Option(
+        None,
+        "-e",
+        "--ecosystem",
+        help="Ecosystem (pypi or npm) for single-ecosystem files or filtering",
+    ),
+    json_output: bool = typer.Option(False, "--json", help="Output machine-readable JSON"),
+    db: Optional[Path] = typer.Option(None, "--db", help="Path to SQLite database file"),
+) -> None:
+    """Import an optional local external positive list tagged external_* (A21, A32, P6-T2)."""
+    from falcon.data.external_import import get_external_staging_dir, import_external_list
+
+    is_json = json_output or (
+        ctx.parent is not None and bool(ctx.parent.params.get("json_output"))
+    )
+    target_db = db or (
+        ctx.parent.params.get("db") if ctx.parent is not None else None
+    ) or Path(load_config().db_path)
+
+    eco_enum: Ecosystem | None = None
+    if ecosystem is not None:
+        eco_clean = ecosystem.strip().lower()
+        if eco_clean not in ("pypi", "npm"):
+            err_msg = f"Unsupported ecosystem: '{ecosystem}'. Must be 'pypi' or 'npm'."
+            if is_json:
+                typer.echo(
+                    json.dumps(
+                        {"error": {"code": "UNSUPPORTED_ECOSYSTEM", "message": err_msg}}
+                    )
+                )
+            else:
+                typer.echo(f"Error: {err_msg}", err=True)
+            raise typer.Exit(code=2)
+        eco_enum = Ecosystem(eco_clean)
+
+    staging_dir = get_external_staging_dir(target_db)
+    try:
+        summary = import_external_list(
+            file_path=file,
+            source=source,
+            kind=kind,
+            ecosystem=eco_enum,
+            staging_dir=staging_dir,
+        )
+    except (FileNotFoundError, ValueError) as exc:
+        if is_json:
+            typer.echo(json.dumps({"error": {"code": "INVALID_REQUEST", "message": str(exc)}}))
+        else:
+            typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(code=2)
+    except Exception as exc:
+        if is_json:
+            typer.echo(json.dumps({"error": {"code": "INTERNAL_ERROR", "message": str(exc)}}))
+        else:
+            typer.echo(f"Error importing external list: {exc}", err=True)
+        raise typer.Exit(code=30)
+
+    if is_json:
+        typer.echo(
+            json.dumps(
+                {
+                    "source_kind": summary.source_kind,
+                    "staging_file": str(summary.staging_file),
+                    "file_sha256": summary.file_sha256,
+                    "imported_from_file": summary.imported_from_file,
+                    "newly_added": summary.newly_added,
+                    "total_staged": summary.total_staged,
+                    "pypi_count": summary.pypi_count,
+                    "npm_count": summary.npm_count,
+                    "skipped_invalid": summary.skipped_invalid,
+                    "duplicates_skipped": summary.duplicates_skipped,
+                },
+                indent=2,
+            )
+        )
+    else:
+        typer.echo(
+            f"Imported {summary.imported_from_file} record(s) tagged '{summary.source_kind}' "
+            f"(newly added: {summary.newly_added}, total staged: {summary.total_staged}; "
+            f"pypi={summary.pypi_count}, npm={summary.npm_count}, "
+            f"skipped_invalid={summary.skipped_invalid}, "
+            f"duplicates_skipped={summary.duplicates_skipped}).\n"
+            f"Kept locally at: {summary.staging_file}"
+        )
+
+
+app.add_typer(data_app, name="data")
+
+
 if __name__ == "__main__":
     app()
 

@@ -55,6 +55,11 @@ from urllib.parse import quote, urljoin, urlparse
 import httpx
 from sqlalchemy import Engine
 
+from falcon.data.external_import import (
+    VALID_EXTERNAL_SOURCE_KINDS,
+    parse_external_file,
+    read_staged_records,
+)
 from falcon.domain.errors import InvalidIdentifier
 from falcon.domain.types import Ecosystem
 from falcon.normalize import normalize_name
@@ -414,7 +419,9 @@ def _load_external_file(
         )
 
     path = Path(file_path)
-    if not path.is_file():
+    try:
+        parsed = parse_external_file(path, source_kind=source_kind, ecosystem=ecosystem)
+    except FileNotFoundError:
         return SourceFetchResult(
             source_kind=source_kind,
             ecosystem=ecosystem,
@@ -425,51 +432,29 @@ def _load_external_file(
             error=f"External list file not found: {path}",
             limitation=limitation,
         )
-
-    candidates: list[SourceCandidate] = []
-    seen: set[tuple[str, str]] = set()
-    for line in path.read_text(encoding="utf-8").splitlines():
-        clean = line.strip()
-        if not clean or clean.startswith("#"):
-            continue
-        eco = ecosystem
-        raw_name = clean
-        if clean.startswith("{"):
-            try:
-                obj = json.loads(clean)
-            except json.JSONDecodeError:
-                continue
-            if not isinstance(obj, dict):
-                continue
-            raw_name = str(obj.get("name") or obj.get("normalized_name") or "").strip()
-            eco_val = obj.get("ecosystem")
-            if isinstance(eco_val, str) and eco_val.strip().lower() in ("pypi", "npm"):
-                eco = Ecosystem(eco_val.strip().lower())
-        elif "," in clean and ecosystem is None:
-            parts = [p.strip() for p in clean.split(",", 1)]
-            if parts[0].lower() in ("pypi", "npm"):
-                eco = Ecosystem(parts[0].lower())
-                raw_name = parts[1]
-
-        if eco is None or not raw_name:
-            continue
-        norm = _try_normalize(raw_name, eco)
-        if norm is None:
-            continue
-        key = (eco.value, norm)
-        if key in seen:
-            continue
-        seen.add(key)
-        candidates.append(
-            SourceCandidate(
-                ecosystem=eco,
-                normalized_name=norm,
-                role="A",
-                source_kind=source_kind,
-                label=1,
-                collected_at=now,
-            )
+    except ValueError as exc:
+        return SourceFetchResult(
+            source_kind=source_kind,
+            ecosystem=ecosystem,
+            url=str(path),
+            available=False,
+            candidates=[],
+            verified_at=now,
+            error=str(exc),
+            limitation=limitation,
         )
+
+    candidates = [
+        SourceCandidate(
+            ecosystem=rec.ecosystem,
+            normalized_name=rec.normalized_name,
+            role="A",
+            source_kind=source_kind,
+            label=1,
+            collected_at=rec.imported_at,
+        )
+        for rec in parsed.records
+    ]
 
     return SourceFetchResult(
         source_kind=source_kind,
@@ -480,7 +465,49 @@ def _load_external_file(
         verified_at=now,
         error=None if candidates else f"No valid records found in {path}",
         limitation=limitation,
+        metadata={
+            "file_sha256": parsed.file_sha256,
+            "pypi_count": parsed.pypi_count,
+            "npm_count": parsed.npm_count,
+            "skipped_invalid": parsed.skipped_invalid,
+        },
     )
+
+
+def load_staged_external_sources(staging_dir: Path | str) -> list[SourceFetchResult]:
+    """Load locally staged ``external_*`` lists created by ``falcon data import``."""
+    now = _now_utc()
+    base = Path(staging_dir)
+    results: list[SourceFetchResult] = []
+    for source_kind in sorted(VALID_EXTERNAL_SOURCE_KINDS):
+        staging_file = base / f"{source_kind}.jsonl"
+        if not staging_file.is_file():
+            continue
+        records = read_staged_records(staging_file)
+        candidates = [
+            SourceCandidate(
+                ecosystem=rec.ecosystem,
+                normalized_name=rec.normalized_name,
+                role="A",
+                source_kind=source_kind,
+                label=1,
+                collected_at=rec.imported_at,
+            )
+            for rec in records
+        ]
+        results.append(
+            SourceFetchResult(
+                source_kind=source_kind,
+                ecosystem=None,
+                url=str(staging_file),
+                available=len(candidates) > 0,
+                candidates=candidates,
+                verified_at=now,
+                error=None if candidates else f"No valid records in {staging_file}",
+                limitation="Staged locally from optional external import (never redistributed).",
+            )
+        )
+    return results
 
 
 def load_external_spracklen(

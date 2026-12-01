@@ -177,7 +177,7 @@ Parallelism allowed: P5 alongside P3/P4; P7 alongside P8; P11 any time after P4.
 **Goal:** versioned, leakage-checked datasets of **real** data only.
 **Depends on:** P1, P2, P5 (positives).
 
-- [ ] **P6-T1** `data/sources.py`: one function per TRD §12.1 source; each verifies its URL/availability at runtime (A20); unreachable ⇒ skipped and recorded in `config_json`; no synthetic substitutes. Verify the public popular/random/recent-package sources first (A20, A33) and write the verified URLs into code comments and `falcon.toml.example`.
+- [x] **P6-T1** `data/sources.py`: one function per TRD §12.1 source; each verifies its URL/availability at runtime (A20); unreachable ⇒ skipped and recorded in `config_json`; no synthetic substitutes. Verify the public popular/random/recent-package sources first (A20, A33) and write the verified URLs into code comments and `falcon.toml.example`.
 - [ ] **P6-T2** `falcon data import --source external --file FILE` for an optional externally supplied positive list (A21, A32); tagged `external_*`.
 - [ ] **P6-T3** `data/build.py`: assemble candidates, double-check labels (A31), metadata fetch for the Model B reference sample (resumable; ≥ 25 000 lookups per ecosystem at default sizes ⇒ ≥ 83 min per ecosystem at 5 req/s, more if downloads enrichment is on), de-duplicate, `group_key`.
 - [ ] **P6-T4** `data/splits.py`: 70/15/15 stratified by label × ecosystem, grouped by `group_key`, `stress` for N4, B_REF train/test; `min_stratum_size` abort (A45); leakage query (BACKEND_SCHEMA §9.3).

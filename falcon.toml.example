@@ -30,3 +30,20 @@ dir = "./models"
 [b_reference]
 train_per_ecosystem = 20000
 test_per_ecosystem = 5000
+
+[sources]
+# Verified public dataset source URLs (checked 2026-12-01, A20, A33)
+# PyPI N2 (popular): hugovk.github.io redirects to hugovk.dev (~174 KB JSON)
+pypi_n2_popular_url = "https://hugovk.dev/top-pypi-packages/top-pypi-packages-30-days.min.json"
+# PyPI N3 (random): PEP 691 JSON simple index (~10.4 MB with Accept: application/vnd.pypi.simple.v1+json)
+pypi_n3_random_url = "https://pypi.org/simple/"
+# PyPI N4 (recent <= 90d): newest packages RSS feed (~40-100 latest new packages per fetch)
+pypi_n4_recent_url = "https://pypi.org/rss/packages.xml"
+# npm N2 (popular): search requires 2-64 char `text` param; downloads API supports bulk unscoped names
+npm_n2_search_url = "https://registry.npmjs.org/-/v1/search"
+npm_n2_downloads_url = "https://api.npmjs.org/downloads/point/last-month"
+# npm N3 (random): replicate _all_docs supports startkey/limit sampling; jsDelivr serves full names.json (~124 MB)
+npm_n3_all_docs_url = "https://replicate.npmjs.com/_all_docs"
+npm_n3_fallback_url = "https://cdn.jsdelivr.net/npm/all-the-package-names/names.json"
+# npm N4 (recent <= 90d, A33): _changes includes updates; rev '1-*' must be verified against time.created <= 90d (else PyPI-only)
+npm_n4_recent_url = "https://replicate.npmjs.com/_changes"

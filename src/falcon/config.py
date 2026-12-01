@@ -54,6 +54,22 @@ class BReferenceConfig:
 
 
 @dataclass
+class SourcesConfig:
+    """Verified public dataset source URLs (TRD §12.1, A20, A33; verified 2026-12-01)."""
+
+    pypi_n2_popular_url: str = (
+        "https://hugovk.dev/top-pypi-packages/top-pypi-packages-30-days.min.json"
+    )
+    pypi_n3_random_url: str = "https://pypi.org/simple/"
+    pypi_n4_recent_url: str = "https://pypi.org/rss/packages.xml"
+    npm_n2_search_url: str = "https://registry.npmjs.org/-/v1/search"
+    npm_n2_downloads_url: str = "https://api.npmjs.org/downloads/point/last-month"
+    npm_n3_all_docs_url: str = "https://replicate.npmjs.com/_all_docs"
+    npm_n3_fallback_url: str = "https://cdn.jsdelivr.net/npm/all-the-package-names/names.json"
+    npm_n4_recent_url: str = "https://replicate.npmjs.com/_changes"
+
+
+@dataclass
 class FalconConfig:
     db_path: Path = field(default_factory=lambda: Path("./var/falcon.db"))
     api: ApiConfig = field(default_factory=ApiConfig)
@@ -64,6 +80,7 @@ class FalconConfig:
     models: ModelsConfig = field(default_factory=ModelsConfig)
     popular_names_n: int = 5000
     b_reference: BReferenceConfig = field(default_factory=BReferenceConfig)
+    sources: SourcesConfig = field(default_factory=SourcesConfig)
 
 
 def _apply_dict(cfg: FalconConfig, data: dict[str, Any]) -> None:
@@ -112,6 +129,20 @@ def _apply_dict(cfg: FalconConfig, data: dict[str, Any]) -> None:
         cfg.b_reference.train_per_ecosystem = int(b_ref_dict["train_per_ecosystem"])
     if "test_per_ecosystem" in b_ref_dict:
         cfg.b_reference.test_per_ecosystem = int(b_ref_dict["test_per_ecosystem"])
+
+    src_dict = data.get("sources", {})
+    for key in (
+        "pypi_n2_popular_url",
+        "pypi_n3_random_url",
+        "pypi_n4_recent_url",
+        "npm_n2_search_url",
+        "npm_n2_downloads_url",
+        "npm_n3_all_docs_url",
+        "npm_n3_fallback_url",
+        "npm_n4_recent_url",
+    ):
+        if key in src_dict:
+            setattr(cfg.sources, key, str(src_dict[key]))
 
 
 def _apply_env(cfg: FalconConfig) -> None:
@@ -181,6 +212,22 @@ def _apply_env(cfg: FalconConfig) -> None:
     )
     if b_test_env:
         cfg.b_reference.test_per_ecosystem = int(b_test_env)
+
+    # Dataset source URLs
+    for key in (
+        "pypi_n2_popular_url",
+        "pypi_n3_random_url",
+        "pypi_n4_recent_url",
+        "npm_n2_search_url",
+        "npm_n2_downloads_url",
+        "npm_n3_all_docs_url",
+        "npm_n3_fallback_url",
+        "npm_n4_recent_url",
+    ):
+        upper = key.upper()
+        src_val = env.get(f"FALCON_SOURCES_{upper}") or env.get(f"FALCON_SOURCES__{upper}")
+        if src_val:
+            setattr(cfg.sources, key, src_val)
 
 
 def load_config(config_path: Path | str | None = None) -> FalconConfig:

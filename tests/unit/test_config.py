@@ -153,3 +153,20 @@ def test_config_precedence_env_overrides_file(
     assert cfg.popular_names_n == 8000
     assert cfg.b_reference.train_per_ecosystem == 30000
     assert cfg.b_reference.test_per_ecosystem == 6000
+
+
+def test_config_sources_file_and_env_override(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Verifies [sources] TOML keys and FALCON_SOURCES_* env overrides."""
+    cfg_file = tmp_path / "falcon.toml"
+    cfg_file.write_text(
+        '[sources]\npypi_n2_popular_url = "https://hugovk.dev/custom.json"\n',
+        encoding="utf-8",
+    )
+    cfg = load_config(config_path=cfg_file)
+    assert cfg.sources.pypi_n2_popular_url == "https://hugovk.dev/custom.json"
+
+    monkeypatch.setenv("FALCON_SOURCES_PYPI_N2_POPULAR_URL", "https://hugovk.dev/env.json")
+    cfg_env = load_config(config_path=cfg_file)
+    assert cfg_env.sources.pypi_n2_popular_url == "https://hugovk.dev/env.json"

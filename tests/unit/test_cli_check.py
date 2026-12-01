@@ -53,7 +53,7 @@ def test_cli_check_unsupported_ecosystem(cli_db: Path) -> None:
 def test_cli_check_model_missing_error(cli_db: Path) -> None:
     """Exit code 30 when required model is not available."""
     # When registry resolves or not_found without models, run_check raises ModelNotAvailable
-    with patch("falcon.pipeline.run_check") as mock_check:
+    with patch("falcon.cli.main.run_check") as mock_check:
         from falcon.domain.errors import ModelNotAvailable
         mock_check.side_effect = ModelNotAvailable("No active Model A")
 

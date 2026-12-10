@@ -230,3 +230,33 @@ def test_openai_compatible_client_surfaces_list_wrapped_error() -> None:
 
     assert "HTTP 404" in str(exc_info.value)
     assert "Requested entity was not found." in str(exc_info.value)
+
+
+@respx.mock
+def test_openai_compatible_client_max_tokens_optional() -> None:
+    """max_tokens is included in JSON payload only when explicitly provided."""
+    base_url = "http://localhost:11434/v1"
+    endpoint = f"{base_url}/chat/completions"
+
+    route = respx.post(endpoint).respond(
+        status_code=200,
+        json={"choices": [{"message": {"content": "pip install requests"}}]},
+    )
+
+    client = OpenAICompatibleClient(
+        base_url=base_url,
+        model_id="llama3.2:1b",
+        api_key="ollama",
+    )
+
+    # Default None -> omitted from payload
+    assert client.probe("Prompt 1", temperature=0.7) == "pip install requests"
+    body1 = route.calls[-1].request.content.decode("utf-8")
+    assert '"max_tokens"' not in body1
+
+    # Explicit max_tokens -> included in payload
+    assert client.probe("Prompt 2", temperature=0.5, max_tokens=300) == "pip install requests"
+    import json
+    payload2 = json.loads(route.calls[-1].request.content.decode("utf-8"))
+    assert payload2["max_tokens"] == 300
+    assert payload2["temperature"] == 0.5

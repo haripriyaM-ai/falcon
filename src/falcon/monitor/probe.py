@@ -54,6 +54,7 @@ class ProbeRunSummary:
     error_message: str | None = None
     model_id_used: str | None = None
     failure_summary: str | None = None
+    max_tokens: int | None = None
 
 
 def run_probe(
@@ -63,6 +64,7 @@ def run_probe(
     limit: int | None = None,
     delay_s: float = 0.0,
     temperature: float = 0.7,
+    max_tokens: int | None = None,
     k_runs: int = 2,
     model_id: str | None = None,
     timeout_s: float = 60.0,
@@ -86,6 +88,9 @@ def run_probe(
     5. Trigger watchlist promotion (BACKEND_SCHEMA §9.1).
     6. Return run summaries.
     """
+    if max_tokens is not None and max_tokens <= 0:
+        raise ValueError("max_tokens must be a positive integer")
+
     # 1. Resolve source
     source = LLMSourcesRepository(engine).get_by_name(source_name)
     if source is None:
@@ -151,6 +156,7 @@ def run_probe(
             status="running",
             started_at=_now_utc(),
             model_id_used=effective_model_id,
+            max_tokens=max_tokens,
         )
 
         # Setup registry adapter for this ecosystem
@@ -178,7 +184,12 @@ def run_probe(
                 # Query client (retries transient errors up to max_retries internally)
                 response_text: str | None = None
                 try:
-                    response_text = client.probe(prompt.text, temperature=temperature)
+                    if max_tokens is not None:
+                        response_text = client.probe(
+                            prompt.text, temperature=temperature, max_tokens=max_tokens
+                        )
+                    else:
+                        response_text = client.probe(prompt.text, temperature=temperature)
                 except Exception as exc:
                     last_error_message = str(exc)
                     prompt_failures.append(str(exc))
@@ -324,6 +335,7 @@ def run_probe(
             error_message=error_to_record,
             model_id_used=effective_model_id,
             failure_summary=failure_summary,
+            max_tokens=max_tokens,
         )
         summaries.append(summary)
 

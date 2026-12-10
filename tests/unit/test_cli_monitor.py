@@ -261,3 +261,52 @@ def test_cli_monitor_add_source_with_update_flag(test_db_path: Path) -> None:
     updated = repo.get_by_name("gemma")
     assert updated is not None
     assert updated.model_id == "gemma-2-9b-it"
+
+
+def test_cli_monitor_run_forwards_max_tokens(
+    test_db_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """falcon monitor run --max-tokens forwards max_tokens to run_probe."""
+    from falcon.monitor.probe import ProbeRunSummary
+
+    captured: dict[str, object] = {}
+
+    def fake_run_probe(**kwargs: object) -> list[ProbeRunSummary]:
+        captured.update(kwargs)
+        return [
+            ProbeRunSummary(
+                run_id=1,
+                source="gemini",
+                ecosystem="pypi",
+                prompts_attempted=1,
+                prompts_succeeded=1,
+                status="completed",
+                identifiers_extracted=0,
+                resolves_count=0,
+                not_found_count=0,
+                unavailable_count=0,
+                new_watchlist_entries=0,
+                max_tokens=kwargs.get("max_tokens"),  # type: ignore[arg-type]
+            )
+        ]
+
+    monkeypatch.setattr("falcon.cli.main.run_probe", fake_run_probe)
+    res = runner.invoke(
+        app,
+        [
+            "monitor",
+            "run",
+            "--source",
+            "gemini",
+            "--ecosystem",
+            "pypi",
+            "--limit",
+            "1",
+            "--max-tokens",
+            "300",
+            "--db",
+            str(test_db_path),
+        ],
+    )
+    assert res.exit_code == 0
+    assert captured["max_tokens"] == 300

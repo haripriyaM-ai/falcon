@@ -12,9 +12,9 @@ def test_migrations_apply_and_idempotent(tmp_path: Path) -> None:
     db_file = tmp_path / "test.db"
     engine = get_engine(db_file)
 
-    # First migration run: 001, 002, 003, and 004 should apply
+    # First migration run: 001, 002, 003, 004, and 005 should apply
     applied_count = run_migrations(engine)
-    assert applied_count == 4
+    assert applied_count == 5
 
     # Second migration run should be a no-op
     applied_second = run_migrations(engine)
@@ -330,4 +330,23 @@ def test_unique_watchlist_alerts_watchlist_id(tmp_path: Path) -> None:
             cursor.execute(
                 """INSERT INTO watchlist_alerts (id, watchlist_id, verdict_id, created_at)
                    VALUES (2, 1, 1, '2026-10-23T00:00:00Z')"""
+            )
+
+
+def test_probe_runs_max_tokens_check_constraint(tmp_path: Path) -> None:
+    """Migration 005 adds max_tokens column enforcing NULL or > 0."""
+    db_file = tmp_path / "max_tokens.db"
+    engine = get_engine(db_file)
+    run_migrations(engine)
+
+    with engine.connect() as conn:
+        cursor = conn.connection.cursor()
+        with pytest.raises(sqlite3.IntegrityError):
+            cursor.execute(
+                """INSERT INTO probe_runs
+                   (llm_source_id, ecosystem, prompts_file, prompts_sha256, temperature,
+                    status, started_at, max_tokens)
+                   VALUES (1, 'pypi', 'prompts.jsonl', ?, 0.7, 'running',
+                           '2026-12-10T00:00:00Z', 0)""",
+                ("a" * 64,),
             )

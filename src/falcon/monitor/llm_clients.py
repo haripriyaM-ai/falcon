@@ -23,7 +23,9 @@ class ProbeClientError(RuntimeError):
 class LLMProbeClient(Protocol):
     """Protocol for LLM probing clients."""
 
-    def probe(self, prompt: str, temperature: float = 0.7) -> str:
+    def probe(
+        self, prompt: str, temperature: float = 0.7, max_tokens: int | None = None
+    ) -> str:
         """Send prompt to the model and return the generated text response."""
         ...
 
@@ -83,7 +85,9 @@ class ReplayClient:
         elif isinstance(responses, list):
             self.responses_list = responses
 
-    def probe(self, prompt: str, temperature: float = 0.7) -> str:
+    def probe(
+        self, prompt: str, temperature: float = 0.7, max_tokens: int | None = None
+    ) -> str:
         """Return next recorded response or matching dict entry."""
         if self.responses_dict is not None:
             return self.responses_dict.get(prompt, self.default_response)
@@ -175,7 +179,9 @@ class OpenAICompatibleClient:
 
         return self._sanitize(err_detail[:300])
 
-    def probe(self, prompt: str, temperature: float = 0.7) -> str:
+    def probe(
+        self, prompt: str, temperature: float = 0.7, max_tokens: int | None = None
+    ) -> str:
         """Execute chat completion request with exponential backoff on transient errors."""
         if self.delay_s > 0:
             time.sleep(self.delay_s)
@@ -186,11 +192,13 @@ class OpenAICompatibleClient:
             "Authorization": f"Bearer {self._api_key}",
             "Content-Type": "application/json",
         }
-        payload = {
+        payload: dict[str, object] = {
             "model": self.model_id,
             "messages": [{"role": "user", "content": prompt}],
             "temperature": temperature,
         }
+        if max_tokens is not None:
+            payload["max_tokens"] = max_tokens
 
         total_attempts = self.max_retries + 1
         with httpx.Client(timeout=self.timeout_s) as client:

@@ -177,6 +177,7 @@ class ProbeRunRow:
     started_at: str
     finished_at: str | None
     model_id_used: str | None = None
+    max_tokens: int | None = None
 
 
 @dataclass(frozen=True)

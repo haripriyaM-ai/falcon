@@ -378,3 +378,55 @@ def test_probe_run_partial_records_failure_summary(
     assert run_row.status == "partial"
     assert run_row.error_message is not None
     assert "Rate limit hit" in run_row.error_message
+
+
+def test_probe_run_records_max_tokens_and_temperature(
+    test_engine: Engine,
+    seeded_source: str,
+    temp_prompt_file: Path,
+) -> None:
+    """run_probe passes max_tokens to client and records temperature + max_tokens in probe_runs."""
+    seen_max_tokens: list[int | None] = []
+
+    class RecordingClient:
+        def probe(
+            self, prompt: str, temperature: float = 0.7, max_tokens: int | None = None
+        ) -> str:
+            seen_max_tokens.append(max_tokens)
+            return "pip install requests"
+
+    mock_adapter = MockRegistryAdapter({"requests": Resolution.RESOLVES})
+
+    summaries = run_probe(
+        engine=test_engine,
+        source_name=seeded_source,
+        prompts_path=temp_prompt_file,
+        limit=1,
+        temperature=0.4,
+        max_tokens=300,
+        client=RecordingClient(),
+        registry_adapters={Ecosystem.PYPI: mock_adapter},
+    )
+    assert len(summaries) == 1
+    assert summaries[0].max_tokens == 300
+    assert seen_max_tokens == [300]
+
+    run_row = ProbeRunsRepository(test_engine).get_by_id(summaries[0].run_id)
+    assert run_row is not None
+    assert run_row.temperature == 0.4
+    assert run_row.max_tokens == 300
+
+    # Default None leaves max_tokens NULL in DB and omits arg
+    summaries_default = run_probe(
+        engine=test_engine,
+        source_name=seeded_source,
+        prompts_path=temp_prompt_file,
+        limit=1,
+        client=RecordingClient(),
+        registry_adapters={Ecosystem.PYPI: mock_adapter},
+    )
+    assert summaries_default[0].max_tokens is None
+    assert seen_max_tokens == [300, None]
+    run_row_default = ProbeRunsRepository(test_engine).get_by_id(summaries_default[0].run_id)
+    assert run_row_default is not None
+    assert run_row_default.max_tokens is None

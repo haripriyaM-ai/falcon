@@ -768,6 +768,7 @@ class ProbeRunsRepository:
         started_at: str | None = None,
         finished_at: str | None = None,
         model_id_used: str | None = None,
+        max_tokens: int | None = None,
     ) -> ProbeRunRow:
         started_at = started_at or _now_utc()
         if status != "running" and finished_at is None:
@@ -778,16 +779,17 @@ class ProbeRunsRepository:
                 """INSERT INTO probe_runs
                    (llm_source_id, ecosystem, prompts_file, prompts_sha256, temperature,
                     prompts_attempted, prompts_succeeded, status, started_at, finished_at,
-                    model_id_used)
-                   VALUES (?, ?, ?, ?, ?, 0, 0, ?, ?, ?, ?)""",
+                    model_id_used, max_tokens)
+                   VALUES (?, ?, ?, ?, ?, 0, 0, ?, ?, ?, ?, ?)""",
                 (llm_source_id, ecosystem, prompts_file, prompts_sha256, temperature,
-                 status, started_at, finished_at, model_id_used),
+                 status, started_at, finished_at, model_id_used, max_tokens),
             )
             row_id = cursor.lastrowid
             conn.connection.commit()
             return ProbeRunRow(
                 row_id, llm_source_id, ecosystem, prompts_file, prompts_sha256,
-                temperature, 0, 0, status, None, started_at, finished_at, model_id_used
+                temperature, 0, 0, status, None, started_at, finished_at,
+                model_id_used, max_tokens,
             )
 
     def update_progress(
@@ -819,7 +821,7 @@ class ProbeRunsRepository:
             cursor.execute(
                 """SELECT id, llm_source_id, ecosystem, prompts_file, prompts_sha256,
                           temperature, prompts_attempted, prompts_succeeded, status,
-                          error_message, started_at, finished_at, model_id_used
+                          error_message, started_at, finished_at, model_id_used, max_tokens
                    FROM probe_runs WHERE id = ?""",
                 (run_id,),
             )

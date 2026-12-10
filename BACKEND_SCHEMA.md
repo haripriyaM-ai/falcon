@@ -52,8 +52,9 @@ Applied in numeric order by the runner in `storage/db.py` (reads `schema_version
 | `002_seed_defaults.sql` | Default `fusion_configs` row (§8.2) |
 | `003_seed_llm_sources.sql` | Default `llm_sources` seeds (gemini, gemma) |
 | `004_probe_runs_model_id_used.sql` | Add `model_id_used` column to `probe_runs` (P5-fix) |
+| `005_probe_runs_max_tokens.sql` | Add `max_tokens` column to `probe_runs` |
 
-Never edit an applied migration; add `005_*.sql`.
+Never edit an applied migration; add `006_*.sql`.
 
 ---
 
@@ -381,6 +382,7 @@ CREATE TABLE probe_runs (
   started_at         TEXT NOT NULL,
   finished_at        TEXT,
   model_id_used      TEXT,                                                   -- model_id active during run (004 migration)
+  max_tokens         INTEGER CHECK (max_tokens IS NULL OR max_tokens > 0),   -- optional completion token cap (005 migration)
   CHECK (prompts_succeeded <= prompts_attempted),
   CHECK (status = 'running' OR finished_at IS NOT NULL)
 );

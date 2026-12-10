@@ -325,6 +325,12 @@ def monitor_run_command(
     limit: Optional[int] = typer.Option(None, "--limit", help="Max prompts to query"),
     delay: float = typer.Option(0.0, "--delay", help="Delay between requests in seconds"),
     temperature: float = typer.Option(0.7, "--temperature", help="Probe sampling temperature"),
+    max_tokens: Optional[int] = typer.Option(
+        None,
+        "--max-tokens",
+        min=1,
+        help="Optional completion token cap passed to the LLM endpoint",
+    ),
     model_id: Optional[str] = typer.Option(
         None, "--model-id", help="Override LLM model identifier for this probe run"
     ),
@@ -368,6 +374,7 @@ def monitor_run_command(
             limit=limit,
             delay_s=delay,
             temperature=temperature,
+            max_tokens=max_tokens,
             model_id=model_id,
             timeout_s=timeout,
             max_retries=max_retries,

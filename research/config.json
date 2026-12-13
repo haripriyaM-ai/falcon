@@ -1,0 +1,22 @@
+{
+  "db_path": "var/falcon.db",
+  "seed": 42,
+  "min_stratum_size": 20,
+  "excluded_sources": [
+    "gemini",
+    "gemma",
+    "gemini-flash-lite"
+  ],
+  "included_sources": [
+    "gemini-38-flash",
+    "gemini-31-lite",
+    "ollama-llama32-3b",
+    "ollama-qwen25-3b",
+    "ollama-llama32-1b",
+    "ollama-qwen25-15b"
+  ],
+  "ecosystems": [
+    "pypi",
+    "npm"
+  ]
+}

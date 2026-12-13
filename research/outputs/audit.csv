@@ -1,0 +1,13 @@
+ecosystem,source,registered,model_id,runs_total,runs_succeeded,runs_completed,runs_partial,runs_failed,runs_running,prompts_attempted,prompts_succeeded,distinct_names,resolves_distinct,not_found_distinct,unavailable_distinct,resolves_obs,not_found_obs,unavailable_obs,not_found_ge1_run_distinct
+pypi,gemini-38-flash,True,gemini-3.8-flash,2,1,0,1,1,0,5,2,3,3,0,1,4,0,1,0
+pypi,gemini-31-lite,True,gemini-3.1-flash-lite-preview,2,2,1,1,0,0,205,204,119,118,1,1,275,1,4,1
+pypi,ollama-llama32-3b,True,llama3.2:3b,2,1,1,0,0,1,1,1,1,1,0,0,1,0,0,0
+pypi,ollama-qwen25-3b,True,qwen2.5:3b,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+pypi,ollama-llama32-1b,True,llama3.2:1b,1,1,1,0,0,0,5,5,3,3,0,0,3,0,0,0
+pypi,ollama-qwen25-15b,True,qwen2.5:1.5b,1,1,1,0,0,0,5,5,3,3,0,0,4,0,0,0
+npm,gemini-38-flash,True,gemini-3.8-flash,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+npm,gemini-31-lite,True,gemini-3.1-flash-lite-preview,1,1,1,0,0,0,5,5,9,9,0,0,13,0,0,0
+npm,ollama-llama32-3b,True,llama3.2:3b,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+npm,ollama-qwen25-3b,True,qwen2.5:3b,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+npm,ollama-llama32-1b,True,llama3.2:1b,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+npm,ollama-qwen25-15b,True,qwen2.5:1.5b,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0

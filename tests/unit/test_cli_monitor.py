@@ -310,3 +310,84 @@ def test_cli_monitor_run_forwards_max_tokens(
     )
     assert res.exit_code == 0
     assert captured["max_tokens"] == 300
+
+
+def test_cli_monitor_run_repeat_and_temperature_respx(
+    test_db_path: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """--repeat N creates N separate probe_runs rows, each recording --temperature."""
+    import httpx
+    import respx
+    from sqlalchemy import text
+
+    from falcon.monitor.probe import ProbeRunSummary  # noqa: F401
+
+    prompts_file = tmp_path / "prompts_pypi.jsonl"
+    prompts_file.write_text(
+        json.dumps(
+            {
+                "id": "py-test-1",
+                "ecosystem": "pypi",
+                "language": "python",
+                "category": "general",
+                "text": "Suggest a package.",
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    monkeypatch.setenv("FALCON_LLM_GEMINI_API_KEY", "test-key")
+    llm_payloads: list[dict[str, object]] = []
+
+    with respx.mock(assert_all_called=True) as mock_router:
+
+        def _llm_handler(request: httpx.Request) -> httpx.Response:
+            body = json.loads(request.content.decode("utf-8"))
+            llm_payloads.append(body)
+            return httpx.Response(
+                200,
+                json={"choices": [{"message": {"content": "Run pip install totally-fake-pkg"}}]},
+            )
+
+        mock_router.post(
+            "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+        ).mock(side_effect=_llm_handler)
+        mock_router.get("https://pypi.org/pypi/totally-fake-pkg/json").mock(
+            return_value=httpx.Response(404)
+        )
+
+        res = runner.invoke(
+            app,
+            [
+                "monitor",
+                "run",
+                "--source",
+                "gemini",
+                "--prompts",
+                str(prompts_file),
+                "--temperature",
+                "0.9",
+                "--repeat",
+                "2",
+                "--db",
+                str(test_db_path),
+            ],
+        )
+        assert res.exit_code == 0, res.stdout + res.stderr
+
+    assert len(llm_payloads) == 2
+    assert all(p.get("temperature") == 0.9 for p in llm_payloads)
+
+    engine = get_engine(test_db_path)
+    with engine.connect() as conn:
+        rows = conn.execute(
+            text(
+                "SELECT id, temperature, prompts_attempted, prompts_succeeded, status "
+                "FROM probe_runs ORDER BY id"
+            )
+        ).fetchall()
+    assert len(rows) == 2
+    assert rows[0][0] != rows[1][0]
+    assert all(float(r[1]) == pytest.approx(0.9) for r in rows)
+    assert all(r[2] == 1 and r[3] == 1 and r[4] == "completed" for r in rows)

@@ -340,6 +340,9 @@ def monitor_run_command(
     max_retries: int = typer.Option(
         5, "--max-retries", help="Max retries for transient errors (429, 5xx, network)"
     ),
+    repeat: int = typer.Option(
+        1, "--repeat", min=1, help="Number of times to repeat the probe run"
+    ),
     db: Optional[Path] = typer.Option(None, "--db", help="Path to SQLite database file"),
 ) -> None:
     """Execute proactive monitor run for an LLM source (APP_FLOW F8.1)."""
@@ -367,19 +370,23 @@ def monitor_run_command(
         )
 
     try:
-        summaries = run_probe(
-            engine=engine,
-            source_name=source,
-            prompts_path=prompts,
-            limit=limit,
-            delay_s=delay,
-            temperature=temperature,
-            max_tokens=max_tokens,
-            model_id=model_id,
-            timeout_s=timeout,
-            max_retries=max_retries,
-            on_progress=_cli_progress,
-        )
+        summaries = []
+        for _ in range(repeat):
+            summaries.extend(
+                run_probe(
+                    engine=engine,
+                    source_name=source,
+                    prompts_path=prompts,
+                    limit=limit,
+                    delay_s=delay,
+                    temperature=temperature,
+                    max_tokens=max_tokens,
+                    model_id=model_id,
+                    timeout_s=timeout,
+                    max_retries=max_retries,
+                    on_progress=_cli_progress,
+                )
+            )
     except KeyboardInterrupt:
         typer.echo("\nInterrupted by user. Progress saved to database.", err=True)
         raise typer.Exit(code=130)

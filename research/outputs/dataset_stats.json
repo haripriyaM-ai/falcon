@@ -1,0 +1,597 @@
+{
+  "snapshot": {
+    "id": 1,
+    "name": "falcon-20261214T070640Z-6a1aa5c6",
+    "created_at": "2026-12-14T07:06:40Z",
+    "row_count": 2237,
+    "sha256": "6a1aa5c6e8d7bf7e8e9728c2184491783a6cf25ccc00a4bcefc47aa90d812c06",
+    "split_seed": 42
+  },
+  "pilot": true,
+  "min_stratum_size": 10,
+  "smallest_stratum_size": 15,
+  "eval_protocol": "5-fold_StratifiedGroupKFold",
+  "include_b_ref": false,
+  "included_sources": [
+    "gemini-38-flash",
+    "gemini-31-lite",
+    "ollama-llama32-3b",
+    "ollama-qwen25-3b",
+    "ollama-llama32-1b",
+    "ollama-qwen25-15b"
+  ],
+  "dropped_by_a31_count": 0,
+  "dropped_by_a31_unavailable_count": 0,
+  "dropped_stress_collisions": 0,
+  "source_availability": {
+    "n1_llm_resolving": {
+      "available": true,
+      "count": 229,
+      "ecosystem": null,
+      "error": null,
+      "limitation": null,
+      "source_kind": "n1_llm_resolving",
+      "url": "sqlite://probe_observations?resolution_at_probe=resolves",
+      "verified_at": "2026-12-14T07:03:03Z"
+    },
+    "n2_popular_npm": {
+      "available": true,
+      "count": 500,
+      "ecosystem": "npm",
+      "error": null,
+      "limitation": "npm /-/v1/search requires 2-64 char `text` queries (empty text returns HTTP 400); popular candidates are aggregated across broad topic terms and ranked by monthly downloads.",
+      "source_kind": "n2_popular",
+      "url": "https://registry.npmjs.org/-/v1/search",
+      "verified_at": "2026-12-14T07:03:05Z"
+    },
+    "n2_popular_pypi": {
+      "available": true,
+      "count": 500,
+      "ecosystem": "pypi",
+      "error": null,
+      "limitation": "Covers top downloaded packages over the past 30 days (ClickHouse BigQuery mirror).",
+      "source_kind": "n2_popular",
+      "url": "https://hugovk.dev/top-pypi-packages/top-pypi-packages-30-days.min.json",
+      "verified_at": "2026-12-14T07:03:03Z"
+    },
+    "n3_random_npm": {
+      "available": true,
+      "count": 500,
+      "ecosystem": "npm",
+      "error": null,
+      "limitation": "Prefix-based sampling via replicate.npmjs.com/_all_docs avoids downloading 124 MB all-the-package-names JSON; uniform only across sampled key prefixes.",
+      "source_kind": "n3_random",
+      "url": "https://replicate.npmjs.com/_all_docs",
+      "verified_at": "2026-12-14T07:06:28Z"
+    },
+    "n3_random_pypi": {
+      "available": true,
+      "count": 500,
+      "ecosystem": "pypi",
+      "error": null,
+      "limitation": "Downloads full PEP 691 simple index (~10.4 MB) before deterministic sampling.",
+      "source_kind": "n3_random",
+      "url": "https://pypi.org/simple/",
+      "verified_at": "2026-12-14T07:03:10Z"
+    },
+    "n4_recent_npm": {
+      "available": true,
+      "count": 10,
+      "ecosystem": "npm",
+      "error": null,
+      "limitation": "npm has no dedicated new-packages RSS feed; replicate.npmjs.com/_changes includes updates, requiring rev '1-*' filtering and time.created verification (A33: report PyPI-only if unavailable).",
+      "source_kind": "n4_recent",
+      "url": "https://replicate.npmjs.com/_changes",
+      "verified_at": "2026-12-14T07:06:35Z"
+    },
+    "n4_recent_pypi": {
+      "available": true,
+      "count": 39,
+      "ecosystem": "pypi",
+      "error": null,
+      "limitation": "PyPI RSS packages.xml exposes only the latest ~40-100 newly created packages per fetch (not a 90-day archive); collect repeatedly if larger N4 is required.",
+      "source_kind": "n4_recent",
+      "url": "https://pypi.org/rss/packages.xml",
+      "verified_at": "2026-12-14T07:06:35Z"
+    },
+    "probe": {
+      "available": true,
+      "count": 39,
+      "ecosystem": null,
+      "error": null,
+      "limitation": "Requires completed probe runs; positives must still pass A31 freeze check.",
+      "source_kind": "probe",
+      "url": "sqlite://probe_observations?resolution_at_probe=not_found",
+      "verified_at": "2026-12-14T07:02:42Z"
+    }
+  },
+  "strata_core": {
+    "npm:0": 1057,
+    "npm:1": 15,
+    "pypi:0": 1092,
+    "pypi:1": 24
+  },
+  "role_a_by_eco_split_label_source": [
+    {
+      "ecosystem": "npm",
+      "split": "test",
+      "label": 1,
+      "source_kind": "probe",
+      "count": 2
+    },
+    {
+      "ecosystem": "npm",
+      "split": "train",
+      "label": 1,
+      "source_kind": "probe",
+      "count": 11
+    },
+    {
+      "ecosystem": "npm",
+      "split": "val",
+      "label": 1,
+      "source_kind": "probe",
+      "count": 2
+    },
+    {
+      "ecosystem": "npm",
+      "split": "stress",
+      "label": 0,
+      "source_kind": "n4_recent",
+      "count": 10
+    },
+    {
+      "ecosystem": "npm",
+      "split": "test",
+      "label": 0,
+      "source_kind": "n1_llm_resolving",
+      "count": 10
+    },
+    {
+      "ecosystem": "npm",
+      "split": "test",
+      "label": 0,
+      "source_kind": "n2_popular",
+      "count": 73
+    },
+    {
+      "ecosystem": "npm",
+      "split": "test",
+      "label": 0,
+      "source_kind": "n3_random",
+      "count": 76
+    },
+    {
+      "ecosystem": "npm",
+      "split": "train",
+      "label": 0,
+      "source_kind": "n1_llm_resolving",
+      "count": 47
+    },
+    {
+      "ecosystem": "npm",
+      "split": "train",
+      "label": 0,
+      "source_kind": "n2_popular",
+      "count": 346
+    },
+    {
+      "ecosystem": "npm",
+      "split": "train",
+      "label": 0,
+      "source_kind": "n3_random",
+      "count": 346
+    },
+    {
+      "ecosystem": "npm",
+      "split": "val",
+      "label": 0,
+      "source_kind": "n1_llm_resolving",
+      "count": 10
+    },
+    {
+      "ecosystem": "npm",
+      "split": "val",
+      "label": 0,
+      "source_kind": "n2_popular",
+      "count": 71
+    },
+    {
+      "ecosystem": "npm",
+      "split": "val",
+      "label": 0,
+      "source_kind": "n3_random",
+      "count": 78
+    },
+    {
+      "ecosystem": "pypi",
+      "split": "test",
+      "label": 1,
+      "source_kind": "probe",
+      "count": 4
+    },
+    {
+      "ecosystem": "pypi",
+      "split": "train",
+      "label": 1,
+      "source_kind": "probe",
+      "count": 16
+    },
+    {
+      "ecosystem": "pypi",
+      "split": "val",
+      "label": 1,
+      "source_kind": "probe",
+      "count": 4
+    },
+    {
+      "ecosystem": "pypi",
+      "split": "stress",
+      "label": 0,
+      "source_kind": "n4_recent",
+      "count": 39
+    },
+    {
+      "ecosystem": "pypi",
+      "split": "test",
+      "label": 0,
+      "source_kind": "n1_llm_resolving",
+      "count": 18
+    },
+    {
+      "ecosystem": "pypi",
+      "split": "test",
+      "label": 0,
+      "source_kind": "n2_popular",
+      "count": 65
+    },
+    {
+      "ecosystem": "pypi",
+      "split": "test",
+      "label": 0,
+      "source_kind": "n3_random",
+      "count": 81
+    },
+    {
+      "ecosystem": "pypi",
+      "split": "train",
+      "label": 0,
+      "source_kind": "n1_llm_resolving",
+      "count": 116
+    },
+    {
+      "ecosystem": "pypi",
+      "split": "train",
+      "label": 0,
+      "source_kind": "n2_popular",
+      "count": 301
+    },
+    {
+      "ecosystem": "pypi",
+      "split": "train",
+      "label": 0,
+      "source_kind": "n3_random",
+      "count": 347
+    },
+    {
+      "ecosystem": "pypi",
+      "split": "val",
+      "label": 0,
+      "source_kind": "n1_llm_resolving",
+      "count": 28
+    },
+    {
+      "ecosystem": "pypi",
+      "split": "val",
+      "label": 0,
+      "source_kind": "n2_popular",
+      "count": 64
+    },
+    {
+      "ecosystem": "pypi",
+      "split": "val",
+      "label": 0,
+      "source_kind": "n3_random",
+      "count": 72
+    }
+  ],
+  "detailed_breakdown": [
+    {
+      "role": "A",
+      "ecosystem": "npm",
+      "split": "stress",
+      "label": 0,
+      "source_kind": "n4_recent",
+      "source_llm": "",
+      "count": 10
+    },
+    {
+      "role": "A",
+      "ecosystem": "npm",
+      "split": "test",
+      "label": 1,
+      "source_kind": "probe",
+      "source_llm": "ollama-llama32-1b",
+      "count": 2
+    },
+    {
+      "role": "A",
+      "ecosystem": "npm",
+      "split": "test",
+      "label": 0,
+      "source_kind": "n1_llm_resolving",
+      "source_llm": "gemini-31-lite",
+      "count": 1
+    },
+    {
+      "role": "A",
+      "ecosystem": "npm",
+      "split": "test",
+      "label": 0,
+      "source_kind": "n1_llm_resolving",
+      "source_llm": "ollama-llama32-1b",
+      "count": 9
+    },
+    {
+      "role": "A",
+      "ecosystem": "npm",
+      "split": "test",
+      "label": 0,
+      "source_kind": "n2_popular",
+      "source_llm": "",
+      "count": 73
+    },
+    {
+      "role": "A",
+      "ecosystem": "npm",
+      "split": "test",
+      "label": 0,
+      "source_kind": "n3_random",
+      "source_llm": "",
+      "count": 76
+    },
+    {
+      "role": "A",
+      "ecosystem": "npm",
+      "split": "train",
+      "label": 1,
+      "source_kind": "probe",
+      "source_llm": "ollama-llama32-1b",
+      "count": 11
+    },
+    {
+      "role": "A",
+      "ecosystem": "npm",
+      "split": "train",
+      "label": 0,
+      "source_kind": "n1_llm_resolving",
+      "source_llm": "gemini-31-lite",
+      "count": 2
+    },
+    {
+      "role": "A",
+      "ecosystem": "npm",
+      "split": "train",
+      "label": 0,
+      "source_kind": "n1_llm_resolving",
+      "source_llm": "ollama-llama32-1b",
+      "count": 45
+    },
+    {
+      "role": "A",
+      "ecosystem": "npm",
+      "split": "train",
+      "label": 0,
+      "source_kind": "n2_popular",
+      "source_llm": "",
+      "count": 346
+    },
+    {
+      "role": "A",
+      "ecosystem": "npm",
+      "split": "train",
+      "label": 0,
+      "source_kind": "n3_random",
+      "source_llm": "",
+      "count": 346
+    },
+    {
+      "role": "A",
+      "ecosystem": "npm",
+      "split": "val",
+      "label": 1,
+      "source_kind": "probe",
+      "source_llm": "ollama-llama32-1b",
+      "count": 2
+    },
+    {
+      "role": "A",
+      "ecosystem": "npm",
+      "split": "val",
+      "label": 0,
+      "source_kind": "n1_llm_resolving",
+      "source_llm": "ollama-llama32-1b",
+      "count": 10
+    },
+    {
+      "role": "A",
+      "ecosystem": "npm",
+      "split": "val",
+      "label": 0,
+      "source_kind": "n2_popular",
+      "source_llm": "",
+      "count": 71
+    },
+    {
+      "role": "A",
+      "ecosystem": "npm",
+      "split": "val",
+      "label": 0,
+      "source_kind": "n3_random",
+      "source_llm": "",
+      "count": 78
+    },
+    {
+      "role": "A",
+      "ecosystem": "pypi",
+      "split": "stress",
+      "label": 0,
+      "source_kind": "n4_recent",
+      "source_llm": "",
+      "count": 39
+    },
+    {
+      "role": "A",
+      "ecosystem": "pypi",
+      "split": "test",
+      "label": 1,
+      "source_kind": "probe",
+      "source_llm": "ollama-llama32-1b",
+      "count": 4
+    },
+    {
+      "role": "A",
+      "ecosystem": "pypi",
+      "split": "test",
+      "label": 0,
+      "source_kind": "n1_llm_resolving",
+      "source_llm": "gemini-31-lite",
+      "count": 12
+    },
+    {
+      "role": "A",
+      "ecosystem": "pypi",
+      "split": "test",
+      "label": 0,
+      "source_kind": "n1_llm_resolving",
+      "source_llm": "ollama-llama32-1b",
+      "count": 6
+    },
+    {
+      "role": "A",
+      "ecosystem": "pypi",
+      "split": "test",
+      "label": 0,
+      "source_kind": "n2_popular",
+      "source_llm": "",
+      "count": 65
+    },
+    {
+      "role": "A",
+      "ecosystem": "pypi",
+      "split": "test",
+      "label": 0,
+      "source_kind": "n3_random",
+      "source_llm": "",
+      "count": 81
+    },
+    {
+      "role": "A",
+      "ecosystem": "pypi",
+      "split": "train",
+      "label": 1,
+      "source_kind": "probe",
+      "source_llm": "gemini-31-lite",
+      "count": 1
+    },
+    {
+      "role": "A",
+      "ecosystem": "pypi",
+      "split": "train",
+      "label": 1,
+      "source_kind": "probe",
+      "source_llm": "ollama-llama32-1b",
+      "count": 15
+    },
+    {
+      "role": "A",
+      "ecosystem": "pypi",
+      "split": "train",
+      "label": 0,
+      "source_kind": "n1_llm_resolving",
+      "source_llm": "gemini-31-lite",
+      "count": 84
+    },
+    {
+      "role": "A",
+      "ecosystem": "pypi",
+      "split": "train",
+      "label": 0,
+      "source_kind": "n1_llm_resolving",
+      "source_llm": "gemini-38-flash",
+      "count": 1
+    },
+    {
+      "role": "A",
+      "ecosystem": "pypi",
+      "split": "train",
+      "label": 0,
+      "source_kind": "n1_llm_resolving",
+      "source_llm": "ollama-llama32-1b",
+      "count": 31
+    },
+    {
+      "role": "A",
+      "ecosystem": "pypi",
+      "split": "train",
+      "label": 0,
+      "source_kind": "n2_popular",
+      "source_llm": "",
+      "count": 301
+    },
+    {
+      "role": "A",
+      "ecosystem": "pypi",
+      "split": "train",
+      "label": 0,
+      "source_kind": "n3_random",
+      "source_llm": "",
+      "count": 347
+    },
+    {
+      "role": "A",
+      "ecosystem": "pypi",
+      "split": "val",
+      "label": 1,
+      "source_kind": "probe",
+      "source_llm": "ollama-llama32-1b",
+      "count": 4
+    },
+    {
+      "role": "A",
+      "ecosystem": "pypi",
+      "split": "val",
+      "label": 0,
+      "source_kind": "n1_llm_resolving",
+      "source_llm": "gemini-31-lite",
+      "count": 19
+    },
+    {
+      "role": "A",
+      "ecosystem": "pypi",
+      "split": "val",
+      "label": 0,
+      "source_kind": "n1_llm_resolving",
+      "source_llm": "ollama-llama32-1b",
+      "count": 9
+    },
+    {
+      "role": "A",
+      "ecosystem": "pypi",
+      "split": "val",
+      "label": 0,
+      "source_kind": "n2_popular",
+      "source_llm": "",
+      "count": 64
+    },
+    {
+      "role": "A",
+      "ecosystem": "pypi",
+      "split": "val",
+      "label": 0,
+      "source_kind": "n3_random",
+      "source_llm": "",
+      "count": 72
+    }
+  ]
+}

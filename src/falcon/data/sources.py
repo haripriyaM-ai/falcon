@@ -49,7 +49,7 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Sequence
 from urllib.parse import quote, urljoin, urlparse
 
 import httpx
@@ -285,7 +285,11 @@ def _try_normalize(raw: str, ecosystem: Ecosystem) -> str | None:
 # =============================================================================
 
 
-def fetch_probe_positives(engine: Engine) -> SourceFetchResult:
+def fetch_probe_positives(
+    engine: Engine,
+    *,
+    included_sources: Sequence[str] | None = None,
+) -> SourceFetchResult:
     """Load candidate positive names (not_found at probe time) from probe_observations.
 
     Note: Per A31, ``falcon data build`` (P6-T3) performs the mandatory live
@@ -295,14 +299,55 @@ def fetch_probe_positives(engine: Engine) -> SourceFetchResult:
     candidates: list[SourceCandidate] = []
     seen: set[tuple[str, str]] = set()
 
+    if included_sources is not None and len(included_sources) == 0:
+        return SourceFetchResult(
+            source_kind="probe",
+            ecosystem=None,
+            url="sqlite://probe_observations?resolution_at_probe=not_found",
+            available=False,
+            candidates=[],
+            verified_at=now,
+            error="No included_sources specified",
+            limitation="Requires completed probe runs; positives must still pass A31 freeze check.",
+        )
+
+    where_extra = ""
+    params: list[Any] = []
+    if included_sources is not None:
+        placeholders = ",".join("?" for _ in included_sources)
+        where_extra = f" AND ls.name IN ({placeholders})"
+        params.extend(included_sources)
+
     with engine.connect() as conn:
         cursor = conn.connection.cursor()
         cursor.execute(
-            """SELECT o.ecosystem, o.normalized_name, r.llm_source_id, o.observed_at
-               FROM probe_observations o
-               JOIN probe_runs r ON r.id = o.probe_run_id
-               WHERE o.resolution_at_probe = 'not_found'
-               ORDER BY o.observed_at ASC, o.id ASC"""
+            f"""WITH latest AS (
+                    SELECT
+                        o.ecosystem,
+                        o.normalized_name,
+                        o.resolution_at_probe,
+                        ROW_NUMBER() OVER (
+                            PARTITION BY o.ecosystem, o.normalized_name
+                            ORDER BY o.observed_at DESC, o.id DESC
+                        ) AS rn
+                    FROM probe_observations o
+                    JOIN probe_runs r ON r.id = o.probe_run_id
+                    JOIN llm_sources ls ON ls.id = r.llm_source_id
+                    WHERE 1=1 {where_extra}
+                )
+                SELECT o.ecosystem, o.normalized_name, r.llm_source_id, o.observed_at
+                FROM probe_observations o
+                JOIN probe_runs r ON r.id = o.probe_run_id
+                JOIN llm_sources ls ON ls.id = r.llm_source_id
+                JOIN latest l
+                  ON l.ecosystem = o.ecosystem
+                 AND l.normalized_name = o.normalized_name
+                 AND l.rn = 1
+                WHERE o.resolution_at_probe = 'not_found'
+                  AND l.resolution_at_probe = 'not_found'
+                  {where_extra}
+                ORDER BY o.observed_at ASC, o.id ASC""",
+            tuple(params + params),
         )
         rows = cursor.fetchall()
 
@@ -342,24 +387,63 @@ def fetch_probe_positives(engine: Engine) -> SourceFetchResult:
     )
 
 
-def fetch_n1_llm_resolving(engine: Engine) -> SourceFetchResult:
+def fetch_n1_llm_resolving(
+    engine: Engine,
+    *,
+    included_sources: Sequence[str] | None = None,
+) -> SourceFetchResult:
     """Load N1 negative names (LLM-suggested names that resolved) from probe_observations."""
     now = _now_utc()
     candidates: list[SourceCandidate] = []
-    seen: set[tuple[str, str]] = set()
+
+    if included_sources is not None and len(included_sources) == 0:
+        return SourceFetchResult(
+            source_kind="n1_llm_resolving",
+            ecosystem=None,
+            url="sqlite://probe_observations?resolution_at_probe=resolves",
+            available=False,
+            candidates=[],
+            verified_at=now,
+            error="No included_sources specified",
+        )
+
+    where_extra = ""
+    params: list[Any] = []
+    if included_sources is not None:
+        placeholders = ",".join("?" for _ in included_sources)
+        where_extra = f" AND ls.name IN ({placeholders})"
+        params.extend(included_sources)
 
     with engine.connect() as conn:
         cursor = conn.connection.cursor()
         cursor.execute(
-            """SELECT o.ecosystem, o.normalized_name, r.llm_source_id, o.observed_at
-               FROM probe_observations o
-               JOIN probe_runs r ON r.id = o.probe_run_id
-               WHERE o.resolution_at_probe = 'resolves'
-               ORDER BY o.observed_at ASC, o.id ASC"""
+            f"""SELECT DISTINCT o.ecosystem, r.llm_source_id
+                FROM probe_observations o
+                JOIN probe_runs r ON r.id = o.probe_run_id
+                JOIN llm_sources ls ON ls.id = r.llm_source_id
+                WHERE o.resolution_at_probe = 'not_found' {where_extra}""",
+            tuple(params),
+        )
+        pos_sources_by_eco: dict[str, set[int]] = {}
+        for eco_str, sid in cursor.fetchall():
+            pos_sources_by_eco.setdefault(eco_str, set()).add(int(sid))
+
+        cursor.execute(
+            f"""SELECT o.ecosystem, o.normalized_name, r.llm_source_id, ls.name, o.observed_at
+                FROM probe_observations o
+                JOIN probe_runs r ON r.id = o.probe_run_id
+                JOIN llm_sources ls ON ls.id = r.llm_source_id
+                WHERE o.resolution_at_probe = 'resolves' {where_extra}
+                ORDER BY o.observed_at ASC, o.id ASC""",
+            tuple(params),
         )
         rows = cursor.fetchall()
 
-    for eco_str, name, source_llm_id, observed_at in rows:
+    # Collect per-(ecosystem, normalized_name) observations so if multiple sources suggested the
+    # same resolving package, attribution prefers a source that also produced positives in that
+    # ecosystem (enabling clean source-matched N1 evaluation without dropping shared names).
+    grouped: dict[tuple[str, str], list[tuple[Ecosystem, str, int, str, str]]] = {}
+    for eco_str, name, source_llm_id, source_name, observed_at in rows:
         try:
             eco = Ecosystem(eco_str)
         except ValueError:
@@ -368,18 +452,24 @@ def fetch_n1_llm_resolving(engine: Engine) -> SourceFetchResult:
         if norm is None:
             continue
         key = (eco.value, norm)
-        if key in seen:
-            continue
-        seen.add(key)
+        grouped.setdefault(key, []).append(
+            (eco, norm, int(source_llm_id), str(source_name), observed_at or now)
+        )
+
+    all_sources_by_key: dict[str, list[str]] = {}
+    for (eco_val, norm), obs_list in grouped.items():
+        pos_sids = pos_sources_by_eco.get(eco_val, set())
+        chosen = next((item for item in obs_list if item[2] in pos_sids), obs_list[0])
+        all_sources_by_key[f"{eco_val}:{norm}"] = sorted({item[3] for item in obs_list})
         candidates.append(
             SourceCandidate(
-                ecosystem=eco,
-                normalized_name=norm,
+                ecosystem=chosen[0],
+                normalized_name=chosen[1],
                 role="A",
                 source_kind="n1_llm_resolving",
                 label=0,
-                source_llm_id=source_llm_id,
-                collected_at=observed_at or now,
+                source_llm_id=chosen[2],
+                collected_at=chosen[4],
             )
         )
 
@@ -391,6 +481,7 @@ def fetch_n1_llm_resolving(engine: Engine) -> SourceFetchResult:
         candidates=candidates,
         verified_at=now,
         error=None if candidates else "No resolving probe observations found in database",
+        metadata={"all_source_llms_by_key": all_sources_by_key},
     )
 
 

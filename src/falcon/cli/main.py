@@ -778,6 +778,190 @@ def data_import_command(
         )
 
 
+@data_app.command("build")
+def data_build_command(
+    ctx: typer.Context,
+    name: Optional[str] = typer.Option(None, "--name", help="Snapshot name (default auto)"),
+    seed: int = typer.Option(42, "--seed", help="Deterministic split seed"),
+    min_stratum_size: Optional[int] = typer.Option(
+        None, "--min-stratum-size", min=1, help="Minimum samples per (label x ecosystem) stratum"
+    ),
+    n2_limit: Optional[int] = typer.Option(
+        None, "--n2-limit", min=1, help="Max N2 popular negatives per ecosystem"
+    ),
+    n3_limit: Optional[int] = typer.Option(
+        None, "--n3-limit", min=1, help="Max N3 random negatives per ecosystem"
+    ),
+    n4_limit: Optional[int] = typer.Option(
+        None, "--n4-limit", min=1, help="Max N4 recent negatives per ecosystem"
+    ),
+    include_b_ref: bool = typer.Option(
+        False,
+        "--include-b-ref/--no-b-ref",
+        help="Include Model B reference crawl (default skipped)",
+    ),
+    sources_config: Optional[Path] = typer.Option(
+        Path("research/config.json"),
+        "--sources-config",
+        help="JSON file with included_sources (optional)",
+    ),
+    json_output: bool = typer.Option(False, "--json", help="Output machine-readable JSON"),
+    db: Optional[Path] = typer.Option(None, "--db", help="Path to SQLite database file"),
+) -> None:
+    """Build and persist an immutable dataset snapshot (APP_FLOW F9, P6-T3/T4/T5)."""
+    from falcon.data.build import build_dataset
+    from falcon.data.splits import StratumTooSmallError
+
+    is_json = json_output or (
+        ctx.parent is not None and bool(ctx.parent.params.get("json_output"))
+    )
+    cfg = load_config()
+    target_db = db or (
+        ctx.parent.params.get("db") if ctx.parent is not None else None
+    ) or Path(cfg.db_path)
+
+    engine = get_engine(target_db)
+    run_migrations(engine)
+
+    cfg_path: Path | None = (
+        sources_config if (sources_config and sources_config.is_file()) else None
+    )
+    try:
+        summary = build_dataset(
+            engine=engine,
+            name=name,
+            seed=seed,
+            min_stratum_size=min_stratum_size,
+            include_b_ref=include_b_ref,
+            n2_limit=n2_limit,
+            n3_limit=n3_limit,
+            n4_limit=n4_limit,
+            sources_config_path=cfg_path,
+            config=cfg,
+            db_path=target_db,
+        )
+    except (StratumTooSmallError, ValueError) as exc:
+        if is_json:
+            typer.echo(json.dumps({"error": {"code": "INVALID_REQUEST", "message": str(exc)}}))
+        else:
+            typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(code=2)
+    except Exception as exc:
+        if is_json:
+            typer.echo(json.dumps({"error": {"code": "INTERNAL_ERROR", "message": str(exc)}}))
+        else:
+            typer.echo(f"Error building dataset snapshot: {exc}", err=True)
+        raise typer.Exit(code=30)
+
+    if is_json:
+        typer.echo(
+            json.dumps(
+                {
+                    "snapshot_id": summary.snapshot.id,
+                    "name": summary.snapshot.name,
+                    "row_count": summary.snapshot.row_count,
+                    "sha256": summary.snapshot.sha256,
+                    "split_seed": summary.snapshot.split_seed,
+                    "pilot": summary.pilot,
+                    "min_stratum_size": summary.min_stratum_size,
+                    "smallest_stratum_size": summary.smallest_stratum_size,
+                    "stratum_counts": summary.stratum_counts,
+                    "dropped_by_a31_count": summary.dropped_by_a31_count,
+                    "dropped_unavailable_count": summary.dropped_unavailable_count,
+                    "include_b_ref": include_b_ref,
+                },
+                indent=2,
+            )
+        )
+    else:
+        if summary.pilot:
+            typer.echo(
+                f"PILOT DATASET (min_stratum_size={summary.min_stratum_size}, "
+                f"smallest_stratum={summary.smallest_stratum_size})"
+            )
+        typer.echo(
+            f"Built dataset snapshot '{summary.snapshot.name}' (id={summary.snapshot.id})\n"
+            f"  Rows: {summary.snapshot.row_count}\n"
+            f"  SHA-256: {summary.snapshot.sha256}\n"
+            f"  Seed: {summary.snapshot.split_seed}\n"
+            f"  Strata: {summary.stratum_counts}\n"
+            f"  Dropped by A31 (now registered): {summary.dropped_by_a31_count} "
+            f"(unavailable: {summary.dropped_unavailable_count})\n"
+            f"  include_b_ref: {include_b_ref}"
+        )
+
+
+@data_app.command("stats")
+def data_stats_command(
+    ctx: typer.Context,
+    snapshot: Optional[str] = typer.Option(
+        None, "--snapshot", help="Snapshot name (default latest)"
+    ),
+    json_output: bool = typer.Option(False, "--json", help="Output machine-readable JSON"),
+    db: Optional[Path] = typer.Option(None, "--db", help="Path to SQLite database file"),
+) -> None:
+    """Print dataset snapshot statistics (APP_FLOW F9, P6-T5)."""
+    from falcon.data.build import get_snapshot_stats
+
+    is_json = json_output or (
+        ctx.parent is not None and bool(ctx.parent.params.get("json_output"))
+    )
+    cfg = load_config()
+    target_db = db or (
+        ctx.parent.params.get("db") if ctx.parent is not None else None
+    ) or Path(cfg.db_path)
+
+    engine = get_engine(target_db)
+    run_migrations(engine)
+
+    try:
+        stats = get_snapshot_stats(engine, snapshot_name=snapshot)
+    except ValueError as exc:
+        if is_json:
+            typer.echo(json.dumps({"error": {"code": "NOT_FOUND", "message": str(exc)}}))
+        else:
+            typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(code=2)
+    except Exception as exc:
+        if is_json:
+            typer.echo(json.dumps({"error": {"code": "INTERNAL_ERROR", "message": str(exc)}}))
+        else:
+            typer.echo(f"Error reading dataset stats: {exc}", err=True)
+        raise typer.Exit(code=30)
+
+    if is_json:
+        typer.echo(json.dumps(stats, indent=2))
+        return
+
+    snap = stats["snapshot"]
+    if stats["pilot"]:
+        typer.echo(
+            f"=== PILOT DATASET (min_stratum_size={stats['min_stratum_size']}, "
+            f"smallest_stratum={stats['smallest_stratum_size']}, "
+            f"protocol={stats['eval_protocol']}) ==="
+        )
+    typer.echo(
+        f"Snapshot: {snap['name']} (id={snap['id']}, created_at={snap['created_at']})\n"
+        f"Rows: {snap['row_count']} | Seed: {snap['split_seed']} | "
+        f"SHA-256: {snap['sha256']}\n"
+        f"include_b_ref: {stats['include_b_ref']} | "
+        f"dropped_by_a31: {stats['dropped_by_a31_count']} "
+        f"(unavailable: {stats['dropped_by_a31_unavailable_count']})\n"
+        f"Core strata: {stats['strata_core']}"
+    )
+    typer.echo("\nRole A counts (ecosystem | split | label | source_kind | count):")
+    for row in stats["role_a_by_eco_split_label_source"]:
+        typer.echo(
+            f"  {row['ecosystem']:<5} {row['split']:<6} label={row['label']} "
+            f"{row['source_kind']:<18} {row['count']}"
+        )
+    typer.echo("\nSource availability:")
+    for key, info in stats["source_availability"].items():
+        typer.echo(
+            f"  {key:<22} available={info.get('available')} count={info.get('count', 0)}"
+        )
+
+
 app.add_typer(data_app, name="data")
 
 

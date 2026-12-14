@@ -54,6 +54,17 @@ class BReferenceConfig:
 
 
 @dataclass
+class DataConfig:
+    """Dataset build configuration (TRD §12.2, A45)."""
+
+    min_stratum_size: int = 20
+    n2_limit: int = 500
+    n3_limit: int = 500
+    n4_limit: int = 100
+    include_b_ref: bool = False
+
+
+@dataclass
 class SourcesConfig:
     """Verified public dataset source URLs (TRD §12.1, A20, A33; verified 2026-12-01)."""
 
@@ -80,6 +91,7 @@ class FalconConfig:
     models: ModelsConfig = field(default_factory=ModelsConfig)
     popular_names_n: int = 5000
     b_reference: BReferenceConfig = field(default_factory=BReferenceConfig)
+    data: DataConfig = field(default_factory=DataConfig)
     sources: SourcesConfig = field(default_factory=SourcesConfig)
 
 
@@ -129,6 +141,18 @@ def _apply_dict(cfg: FalconConfig, data: dict[str, Any]) -> None:
         cfg.b_reference.train_per_ecosystem = int(b_ref_dict["train_per_ecosystem"])
     if "test_per_ecosystem" in b_ref_dict:
         cfg.b_reference.test_per_ecosystem = int(b_ref_dict["test_per_ecosystem"])
+
+    data_dict = data.get("data", {})
+    if "min_stratum_size" in data_dict:
+        cfg.data.min_stratum_size = int(data_dict["min_stratum_size"])
+    if "n2_limit" in data_dict:
+        cfg.data.n2_limit = int(data_dict["n2_limit"])
+    if "n3_limit" in data_dict:
+        cfg.data.n3_limit = int(data_dict["n3_limit"])
+    if "n4_limit" in data_dict:
+        cfg.data.n4_limit = int(data_dict["n4_limit"])
+    if "include_b_ref" in data_dict:
+        cfg.data.include_b_ref = bool(data_dict["include_b_ref"])
 
     src_dict = data.get("sources", {})
     for key in (
@@ -212,6 +236,24 @@ def _apply_env(cfg: FalconConfig) -> None:
     )
     if b_test_env:
         cfg.b_reference.test_per_ecosystem = int(b_test_env)
+
+    # Dataset build
+    min_stratum_env = (
+        env.get("FALCON_DATA_MIN_STRATUM_SIZE")
+        or env.get("FALCON_DATA__MIN_STRATUM_SIZE")
+        or env.get("FALCON_MIN_STRATUM_SIZE")
+    )
+    if min_stratum_env:
+        cfg.data.min_stratum_size = int(min_stratum_env)
+    n2_env = env.get("FALCON_DATA_N2_LIMIT") or env.get("FALCON_DATA__N2_LIMIT")
+    if n2_env:
+        cfg.data.n2_limit = int(n2_env)
+    n3_env = env.get("FALCON_DATA_N3_LIMIT") or env.get("FALCON_DATA__N3_LIMIT")
+    if n3_env:
+        cfg.data.n3_limit = int(n3_env)
+    n4_env = env.get("FALCON_DATA_N4_LIMIT") or env.get("FALCON_DATA__N4_LIMIT")
+    if n4_env:
+        cfg.data.n4_limit = int(n4_env)
 
     # Dataset source URLs
     for key in (

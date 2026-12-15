@@ -38,8 +38,8 @@ def test_load_active_model_b_missing_raises(migrated_engine: Engine) -> None:
         load_active_model_b(migrated_engine)
 
 
-def test_load_active_model_a_active_stub_raises(migrated_engine: Engine) -> None:
-    """When active Model A exists before P7, stub raises ModelNotAvailable with version info."""
+def test_load_active_model_a_missing_artifacts_raises(migrated_engine: Engine) -> None:
+    """When active Model A exists without artifacts on disk, raise ModelNotAvailable."""
     snap_repo = DatasetSnapshotsRepository(migrated_engine)
     snap = snap_repo.create(
         name="test_snap",
@@ -55,7 +55,7 @@ def test_load_active_model_a_active_stub_raises(migrated_engine: Engine) -> None
         variant="A1",
         ecosystems_json='["pypi"]',
         dataset_snapshot_id=snap.id,
-        artifact_dir="models/a/v0.1.0",
+        artifact_dir="a/v0.1.0",
         artifact_sha256="b" * 64,
         feature_spec_sha256="c" * 64,
         seed=42,
@@ -63,7 +63,7 @@ def test_load_active_model_a_active_stub_raises(migrated_engine: Engine) -> None
         is_active=1,
         activated_at="2026-10-24T00:00:00Z",
     )
-    with pytest.raises(ModelNotAvailable, match="Model A artifact loading not yet implemented"):
+    with pytest.raises(ModelNotAvailable, match="Model A artifacts missing"):
         load_active_model_a(migrated_engine)
 
 

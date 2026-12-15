@@ -66,6 +66,19 @@ module = [
 ]
 strict = true
 
+[[tool.mypy.overrides]]
+module = [
+    "joblib",
+    "scipy",
+    "scipy.*",
+    "sklearn.*",
+    "rapidfuzz",
+    "rapidfuzz.*",
+    "matplotlib",
+    "matplotlib.*",
+]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 minversion = "7.0"
 addopts = "-m 'not live'"

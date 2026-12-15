@@ -1,0 +1,79 @@
+# Falcon R5 Live CLI Demo Transcript (2026-12-15T17:28:24.117463+00:00)
+# Database: C:\Users\admin\Desktop\falcon\var\falcon.db
+
+[1/12] bucket=test_positive | $ falcon check concurrent-futures -e pypi --no-cache
+exit_code=0
+✔ LOW concurrent-futures (pypi)
+  Explanation: 'concurrent-futures' does not exist on PyPI. Its name shows little resemblance to hallucinated names (score 0.02); it may be a typo.
+  Evidence:
+    - No package named 'concurrent-futures' on PyPI.
+    - Hallucination-likelihood score 0.018 (dataset-calibrated).
+    - Minimum token frequency compared with real packages (below real-name mean, z=-1.92).
+    - Mean token frequency compared with real packages (below real-name mean, z=-1.54).
+    - Maximum token frequency compared with real packages (below real-name mean, z=-1.22).
+------------------------------------------------------------------------
+[2/12] bucket=test_positive | $ falcon check glob -e pypi --no-cache
+exit_code=0
+✔ LOW glob (pypi)
+  Explanation: 'glob' does not exist on PyPI. Its name shows little resemblance to hallucinated names (score 0.02); it may be a typo.
+  Evidence:
+    - No package named 'glob' on PyPI.
+    - Hallucination-likelihood score 0.018 (dataset-calibrated).
+    - Minimum token frequency compared with real packages (below real-name mean, z=-1.92).
+    - Character entropy compared with real packages (below real-name mean, z=-1.64).
+    - Mean token frequency compared with real packages (below real-name mean, z=-1.54).
+------------------------------------------------------------------------
+[3/12] bucket=test_positive | $ falcon check istanbul-reporter -e npm --no-cache
+exit_code=0
+✔ LOW istanbul-reporter (npm)
+  Explanation: 'istanbul-reporter' does not exist on npm. Its name shows little resemblance to hallucinated names (score 0.02); it may be a typo.
+  Evidence:
+    - No package named 'istanbul-reporter' on npm.
+    - Hallucination-likelihood score 0.018 (dataset-calibrated).
+    - Minimum token frequency compared with real packages (below real-name mean, z=-1.85).
+    - Mean token frequency compared with real packages (below real-name mean, z=-1.13).
+    - Character entropy compared with real packages (above real-name mean, z=+0.92).
+------------------------------------------------------------------------
+[4/12] bucket=test_positive | $ falcon check node-auth-library -e npm --no-cache
+exit_code=0
+✔ LOW node-auth-library (npm)
+  Explanation: 'node-auth-library' does not exist on npm. Its name shows little resemblance to hallucinated names (score 0.02); it may be a typo.
+  Evidence:
+    - No package named 'node-auth-library' on npm.
+    - Hallucination-likelihood score 0.018 (dataset-calibrated).
+    - Character entropy compared with real packages (above real-name mean, z=+1.18).
+    - Hyphen count compared with real packages (above real-name mean, z=+1.09).
+    - Token count compared with real packages (above real-name mean, z=+0.88).
+------------------------------------------------------------------------
+[5/12] bucket=popular_real | $ falcon check absl-py -e pypi --no-cache
+exit_code=30
+[stderr] Error: No active Model B registered in database
+------------------------------------------------------------------------
+[6/12] bucket=popular_real | $ falcon check aiohappyeyeballs -e pypi --no-cache
+exit_code=30
+[stderr] Error: No active Model B registered in database
+------------------------------------------------------------------------
+[7/12] bucket=popular_real | $ falcon check @angular-eslint/utils -e npm --no-cache
+exit_code=30
+[stderr] Error: No active Model B registered in database
+------------------------------------------------------------------------
+[8/12] bucket=popular_real | $ falcon check @apollo/protobufjs -e npm --no-cache
+exit_code=30
+[stderr] Error: No active Model B registered in database
+------------------------------------------------------------------------
+[9/12] bucket=n1_llm_resolving | $ falcon check biopython -e pypi --no-cache
+exit_code=30
+[stderr] Error: No active Model B registered in database
+------------------------------------------------------------------------
+[10/12] bucket=n1_llm_resolving | $ falcon check @babel/core -e npm --no-cache
+exit_code=30
+[stderr] Error: No active Model B registered in database
+------------------------------------------------------------------------
+[11/12] bucket=n4_recent_stress | $ falcon check acps-climate-detective -e pypi --no-cache
+exit_code=30
+[stderr] Error: No active Model B registered in database
+------------------------------------------------------------------------
+[12/12] bucket=n4_recent_stress | $ falcon check @heartlandone/vega-angular-sandbox-pr-3380-5bbe569f9da0f8d106ab160a2d044b1e374e0944 -e npm --no-cache
+exit_code=30
+[stderr] Error: No active Model B registered in database
+------------------------------------------------------------------------

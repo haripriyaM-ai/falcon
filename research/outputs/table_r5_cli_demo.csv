@@ -1,0 +1,13 @@
+Dataset Mode,Bucket,Ecosystem,Package Name,Exit Code,Category,One-Line Verdict,Evidence
+PILOT DATASET,test_positive,pypi,concurrent-futures,0,NOT_FOUND_LOW_SIGNAL,"LOW (NOT_FOUND_LOW_SIGNAL, score=0.0176, res=not_found)",REGISTRY_NOT_FOUND; A_SCORE; A_FEAT_TOKEN_FREQ_MIN; A_FEAT_TOKEN_FREQ_MEAN; A_FEAT_TOKEN_FREQ_MAX
+PILOT DATASET,test_positive,pypi,glob,0,NOT_FOUND_LOW_SIGNAL,"LOW (NOT_FOUND_LOW_SIGNAL, score=0.0176, res=not_found)",REGISTRY_NOT_FOUND; A_SCORE; A_FEAT_TOKEN_FREQ_MIN; A_FEAT_ENTROPY; A_FEAT_TOKEN_FREQ_MEAN
+PILOT DATASET,test_positive,npm,istanbul-reporter,0,NOT_FOUND_LOW_SIGNAL,"LOW (NOT_FOUND_LOW_SIGNAL, score=0.0176, res=not_found)",REGISTRY_NOT_FOUND; A_SCORE; A_FEAT_TOKEN_FREQ_MIN; A_FEAT_TOKEN_FREQ_MEAN; A_FEAT_ENTROPY
+PILOT DATASET,test_positive,npm,node-auth-library,0,NOT_FOUND_LOW_SIGNAL,"LOW (NOT_FOUND_LOW_SIGNAL, score=0.0180, res=not_found)",REGISTRY_NOT_FOUND; A_SCORE; A_FEAT_ENTROPY; A_FEAT_HYPHEN_COUNT; A_FEAT_TOKEN_COUNT
+PILOT DATASET,popular_real,pypi,absl-py,30,MODEL_NOT_AVAILABLE,ERROR exit=30 (MODEL_NOT_AVAILABLE: No active Model B registered in database),No active Model B registered in database
+PILOT DATASET,popular_real,pypi,aiohappyeyeballs,30,MODEL_NOT_AVAILABLE,ERROR exit=30 (MODEL_NOT_AVAILABLE: No active Model B registered in database),No active Model B registered in database
+PILOT DATASET,popular_real,npm,@angular-eslint/utils,30,MODEL_NOT_AVAILABLE,ERROR exit=30 (MODEL_NOT_AVAILABLE: No active Model B registered in database),No active Model B registered in database
+PILOT DATASET,popular_real,npm,@apollo/protobufjs,30,MODEL_NOT_AVAILABLE,ERROR exit=30 (MODEL_NOT_AVAILABLE: No active Model B registered in database),No active Model B registered in database
+PILOT DATASET,n1_llm_resolving,pypi,biopython,30,MODEL_NOT_AVAILABLE,ERROR exit=30 (MODEL_NOT_AVAILABLE: No active Model B registered in database),No active Model B registered in database
+PILOT DATASET,n1_llm_resolving,npm,@babel/core,30,MODEL_NOT_AVAILABLE,ERROR exit=30 (MODEL_NOT_AVAILABLE: No active Model B registered in database),No active Model B registered in database
+PILOT DATASET,n4_recent_stress,pypi,acps-climate-detective,30,MODEL_NOT_AVAILABLE,ERROR exit=30 (MODEL_NOT_AVAILABLE: No active Model B registered in database),No active Model B registered in database
+PILOT DATASET,n4_recent_stress,npm,@heartlandone/vega-angular-sandbox-pr-3380-5bbe569f9da0f8d106ab160a2d044b1e374e0944,30,MODEL_NOT_AVAILABLE,ERROR exit=30 (MODEL_NOT_AVAILABLE: No active Model B registered in database),No active Model B registered in database

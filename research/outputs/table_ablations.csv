@@ -1,0 +1,9 @@
+Dataset Mode,Ablation,Description,PR-AUC,Delta PR-AUC,ROC-AUC,Delta ROC-AUC,Brier,PR-AUC 95% CI
+PILOT DATASET,full_selected,Full A2,0.02,0.0,0.494,0.0,0.0175,"0.020 [0.015, 0.032]"
+PILOT DATASET,no_ngrams,Remove char n-grams / SVD (hand features only),0.024,0.0043,0.484,-0.0096,0.0175,"0.024 [0.015, 0.076]"
+PILOT DATASET,ngrams_only,Remove all hand features (char n-grams only),0.03,0.0105,0.597,0.1035,0.0175,"0.030 [0.021, 0.060]"
+PILOT DATASET,no_length,Remove name length feature,0.02,-0.0,0.494,-0.0001,0.0175,"0.020 [0.015, 0.031]"
+PILOT DATASET,no_punctuation_struct,"Remove structural/punctuation counts (tokens, hyphens, underscores, scope, entropy)",0.02,0.0007,0.492,-0.0023,0.0175,"0.020 [0.015, 0.036]"
+PILOT DATASET,no_digit_vowel,Remove digit count and vowel ratio,0.02,0.0,0.487,-0.0066,0.0175,"0.020 [0.015, 0.032]"
+PILOT DATASET,no_nearest_n2,Remove train-only nearest-N2 edit distance,0.02,0.0001,0.484,-0.01,0.0175,"0.020 [0.015, 0.032]"
+PILOT DATASET,no_token_stats,Remove train-only token frequency stats,0.029,0.0096,0.587,0.0927,0.0175,"0.029 [0.020, 0.067]"

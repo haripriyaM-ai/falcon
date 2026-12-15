@@ -1,0 +1,17 @@
+\begin{table}
+\caption{PILOT DATASET: Feature ablation study on pooled 5-fold pilot CV}
+\begin{tabular}{lllrrrrrl}
+\toprule
+Dataset Mode & Ablation & Description & PR-AUC & Delta PR-AUC & ROC-AUC & Delta ROC-AUC & Brier & PR-AUC 95\% CI \\
+\midrule
+PILOT DATASET & full\_selected & Full A2 & 0.020000 & 0.000000 & 0.494000 & 0.000000 & 0.017500 & 0.020 [0.015, 0.032] \\
+PILOT DATASET & no\_ngrams & Remove char n-grams / SVD (hand features only) & 0.024000 & 0.004300 & 0.484000 & -0.009600 & 0.017500 & 0.024 [0.015, 0.076] \\
+PILOT DATASET & ngrams\_only & Remove all hand features (char n-grams only) & 0.030000 & 0.010500 & 0.597000 & 0.103500 & 0.017500 & 0.030 [0.021, 0.060] \\
+PILOT DATASET & no\_length & Remove name length feature & 0.020000 & -0.000000 & 0.494000 & -0.000100 & 0.017500 & 0.020 [0.015, 0.031] \\
+PILOT DATASET & no\_punctuation\_struct & Remove structural/punctuation counts (tokens, hyphens, underscores, scope, entropy) & 0.020000 & 0.000700 & 0.492000 & -0.002300 & 0.017500 & 0.020 [0.015, 0.036] \\
+PILOT DATASET & no\_digit\_vowel & Remove digit count and vowel ratio & 0.020000 & 0.000000 & 0.487000 & -0.006600 & 0.017500 & 0.020 [0.015, 0.032] \\
+PILOT DATASET & no\_nearest\_n2 & Remove train-only nearest-N2 edit distance & 0.020000 & 0.000100 & 0.484000 & -0.010000 & 0.017500 & 0.020 [0.015, 0.032] \\
+PILOT DATASET & no\_token\_stats & Remove train-only token frequency stats & 0.029000 & 0.009600 & 0.587000 & 0.092700 & 0.017500 & 0.029 [0.020, 0.067] \\
+\bottomrule
+\end{tabular}
+\end{table}

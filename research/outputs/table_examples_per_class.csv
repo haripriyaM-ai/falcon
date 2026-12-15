@@ -1,0 +1,21 @@
+Dataset Mode,Class,Ecosystem,Normalized Name,Source Kind,Source LLM,Split (70/15/15 Tag)
+PILOT DATASET,Positive (Hallucinated),npm,istanbul-config.json,probe,ollama-llama32-1b,train
+PILOT DATASET,Positive (Hallucinated),npm,in-memory-data-store,probe,ollama-llama32-1b,train
+PILOT DATASET,Positive (Hallucinated),pypi,hexdigit,probe,ollama-llama32-1b,train
+PILOT DATASET,Positive (Hallucinated),pypi,python-dotop,probe,ollama-llama32-1b,train
+PILOT DATASET,Positive (Hallucinated),npm,istanbul-reporter,probe,ollama-llama32-1b,test
+PILOT DATASET,Positive (Hallucinated),npm,exif-data,probe,ollama-llama32-1b,train
+PILOT DATASET,Positive (Hallucinated),npm,@google-cloud/oauth2,probe,ollama-llama32-1b,train
+PILOT DATASET,Positive (Hallucinated),npm,typescript-express-jwt,probe,ollama-llama32-1b,train
+PILOT DATASET,Positive (Hallucinated),pypi,re,probe,ollama-llama32-1b,train
+PILOT DATASET,Positive (Hallucinated),npm,node-auth-library,probe,ollama-llama32-1b,test
+PILOT DATASET,Negative (Valid),npm,@types/deep-eql,n2_popular,(public registry),train
+PILOT DATASET,Negative (Valid),npm,@types/geojson,n2_popular,(public registry),train
+PILOT DATASET,Negative (Valid),npm,react-day-picker,n2_popular,(public registry),train
+PILOT DATASET,Negative (Valid),npm,@nestjs/platform-express,n2_popular,(public registry),val
+PILOT DATASET,Negative (Valid),npm,rate-limit-redis,n2_popular,(public registry),test
+PILOT DATASET,Negative (Valid),pypi,dogsandcats,n3_random,(public registry),test
+PILOT DATASET,Negative (Valid),npm,react-popper,n2_popular,(public registry),train
+PILOT DATASET,Negative (Valid),npm,fo-editor,n3_random,(public registry),val
+PILOT DATASET,Negative (Valid),pypi,petsard,n3_random,(public registry),train
+PILOT DATASET,Negative (Valid),npm,8koez8,n3_random,(public registry),test

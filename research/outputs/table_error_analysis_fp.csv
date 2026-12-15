@@ -1,0 +1,16 @@
+Dataset Mode,normalized_name,ecosystem,source_kind,source_llm,y_true,prob
+PILOT DATASET,react-aria,npm,n2_popular,,0,0.0334
+PILOT DATASET,protobufjs,npm,n2_popular,,0,0.0326
+PILOT DATASET,pyyaml,pypi,n1_llm_resolving,gemini-31-lite,0,0.0324
+PILOT DATASET,protobuf,pypi,n2_popular,,0,0.0323
+PILOT DATASET,msal,pypi,n2_popular,,0,0.0322
+PILOT DATASET,nltk,pypi,n1_llm_resolving,gemini-31-lite,0,0.0322
+PILOT DATASET,eslint-plugin-regexp,npm,n2_popular,,0,0.0319
+PILOT DATASET,http-proxy-middleware,npm,n2_popular,,0,0.0319
+PILOT DATASET,types-certifi,pypi,n2_popular,,0,0.0319
+PILOT DATASET,eslint-plugin-jest-dom,npm,n2_popular,,0,0.0317
+PILOT DATASET,@angular-eslint/eslint-plugin,npm,n2_popular,,0,0.0316
+PILOT DATASET,@next/eslint-plugin-next,npm,n2_popular,,0,0.0315
+PILOT DATASET,typing-extensions,pypi,n2_popular,,0,0.0314
+PILOT DATASET,eslint-compat-utils,npm,n2_popular,,0,0.0314
+PILOT DATASET,foa-core,npm,n3_random,,0,0.0313

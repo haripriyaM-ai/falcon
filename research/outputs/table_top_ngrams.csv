@@ -1,0 +1,16 @@
+Dataset Mode,Rank,Pos N-Gram (Hallucinated),Pos Weight,Neg N-Gram (Real),Neg Weight
+PILOT DATASET,1,json ,2.098,in,-0.682
+PILOT DATASET,2,son ,2.038,nt,-0.634
+PILOT DATASET,3, jso,1.438,sl,-0.493
+PILOT DATASET,4, json,1.438,lin,-0.49
+PILOT DATASET,5, js,1.412,-s,-0.489
+PILOT DATASET,6,on ,1.372,int,-0.483
+PILOT DATASET,7,jso,1.356,sli,-0.477
+PILOT DATASET,8,json,1.356,lint,-0.471
+PILOT DATASET,9,son,1.319,esl,-0.468
+PILOT DATASET,10,js,1.261,esli,-0.467
+PILOT DATASET,11,-j,1.181,eslin,-0.467
+PILOT DATASET,12,is,1.113,slin,-0.467
+PILOT DATASET,13,ly,1.109,slint,-0.467
+PILOT DATASET,14, j,1.1,ac,-0.445
+PILOT DATASET,15,so,1.082,s ,-0.441

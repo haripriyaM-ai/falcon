@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-13T19:06:45Z",
+  "generated_at_utc": "2026-12-14T06:51:11Z",
   "db_path": "C:\\Users\\admin\\Desktop\\falcon\\var\\falcon.db",
   "included_sources": [
     "gemini-38-flash",
@@ -110,22 +110,22 @@
       "source": "ollama-llama32-1b",
       "registered": true,
       "model_id": "llama3.2:1b",
-      "runs_total": 1,
-      "runs_succeeded": 1,
-      "runs_completed": 1,
+      "runs_total": 2,
+      "runs_succeeded": 2,
+      "runs_completed": 2,
       "runs_partial": 0,
       "runs_failed": 0,
       "runs_running": 0,
-      "prompts_attempted": 5,
-      "prompts_succeeded": 5,
-      "distinct_names": 3,
-      "resolves_distinct": 3,
-      "not_found_distinct": 0,
+      "prompts_attempted": 205,
+      "prompts_succeeded": 205,
+      "distinct_names": 100,
+      "resolves_distinct": 77,
+      "not_found_distinct": 23,
       "unavailable_distinct": 0,
-      "resolves_obs": 3,
-      "not_found_obs": 0,
+      "resolves_obs": 146,
+      "not_found_obs": 25,
       "unavailable_obs": 0,
-      "not_found_ge1_run_distinct": 0
+      "not_found_ge1_run_distinct": 23
     },
     {
       "ecosystem": "pypi",
@@ -242,22 +242,22 @@
       "source": "ollama-llama32-1b",
       "registered": true,
       "model_id": "llama3.2:1b",
-      "runs_total": 0,
-      "runs_succeeded": 0,
-      "runs_completed": 0,
+      "runs_total": 1,
+      "runs_succeeded": 1,
+      "runs_completed": 1,
       "runs_partial": 0,
       "runs_failed": 0,
       "runs_running": 0,
-      "prompts_attempted": 0,
-      "prompts_succeeded": 0,
-      "distinct_names": 0,
-      "resolves_distinct": 0,
-      "not_found_distinct": 0,
-      "unavailable_distinct": 0,
-      "resolves_obs": 0,
-      "not_found_obs": 0,
-      "unavailable_obs": 0,
-      "not_found_ge1_run_distinct": 0
+      "prompts_attempted": 200,
+      "prompts_succeeded": 200,
+      "distinct_names": 83,
+      "resolves_distinct": 64,
+      "not_found_distinct": 15,
+      "unavailable_distinct": 4,
+      "resolves_obs": 88,
+      "not_found_obs": 15,
+      "unavailable_obs": 6,
+      "not_found_ge1_run_distinct": 15
     },
     {
       "ecosystem": "npm",
@@ -284,46 +284,31 @@
   ],
   "ecosystem_totals": {
     "pypi": {
-      "distinct_names": 120,
-      "resolves_distinct": 119,
-      "not_found_ge1_run_distinct": 1,
-      "latest_not_found_distinct": 1,
+      "distinct_names": 186,
+      "resolves_distinct": 162,
+      "not_found_ge1_run_distinct": 24,
+      "latest_not_found_distinct": 24,
       "staged_external_positives": 0,
-      "positive_candidates_total": 1,
-      "negative_n1_candidates": 119
+      "positive_candidates_total": 24,
+      "negative_n1_candidates": 162
     },
     "npm": {
-      "distinct_names": 9,
-      "resolves_distinct": 9,
-      "not_found_ge1_run_distinct": 0,
-      "latest_not_found_distinct": 0,
+      "distinct_names": 86,
+      "resolves_distinct": 67,
+      "not_found_ge1_run_distinct": 15,
+      "latest_not_found_distinct": 15,
       "staged_external_positives": 0,
-      "positive_candidates_total": 0,
-      "negative_n1_candidates": 9
+      "positive_candidates_total": 15,
+      "negative_n1_candidates": 67
     }
   },
   "shortfalls": [
     {
-      "ecosystem": "pypi",
-      "label": 1,
-      "current": 1,
-      "required": 20,
-      "shortfall": 19
-    },
-    {
       "ecosystem": "npm",
       "label": 1,
-      "current": 0,
+      "current": 15,
       "required": 20,
-      "shortfall": 20
-    },
-    {
-      "ecosystem": "npm",
-      "label": 0,
-      "note": "N1 LLM resolves only (before N2/N3)",
-      "current": 9,
-      "required": 20,
-      "shortfall": 11
+      "shortfall": 5
     }
   ],
   "ready": false

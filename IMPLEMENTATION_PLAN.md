@@ -179,9 +179,9 @@ Parallelism allowed: P5 alongside P3/P4; P7 alongside P8; P11 any time after P4.
 
 - [x] **P6-T1** `data/sources.py`: one function per TRD §12.1 source; each verifies its URL/availability at runtime (A20); unreachable ⇒ skipped and recorded in `config_json`; no synthetic substitutes. Verify the public popular/random/recent-package sources first (A20, A33) and write the verified URLs into code comments and `falcon.toml.example`.
 - [x] **P6-T2** `falcon data import --source external --file FILE` for an optional externally supplied positive list (A21, A32); tagged `external_*`.
-- [ ] **P6-T3** `data/build.py`: assemble candidates, double-check labels (A31), metadata fetch for the Model B reference sample (resumable; ≥ 25 000 lookups per ecosystem at default sizes ⇒ ≥ 83 min per ecosystem at 5 req/s, more if downloads enrichment is on), de-duplicate, `group_key`.
-- [ ] **P6-T4** `data/splits.py`: 70/15/15 stratified by label × ecosystem, grouped by `group_key`, `stress` for N4, B_REF train/test; `min_stratum_size` abort (A45); leakage query (BACKEND_SCHEMA §9.3).
-- [ ] **P6-T5** Snapshot writer: canonical CSV hash (BACKEND_SCHEMA §7.4), single transaction insert; `falcon data build`, `falcon data stats`.
+- [x] **P6-T3** `data/build.py`: assemble candidates, double-check labels (A31), metadata fetch for the Model B reference sample (resumable; ≥ 25 000 lookups per ecosystem at default sizes ⇒ ≥ 83 min per ecosystem at 5 req/s, more if downloads enrichment is on), de-duplicate, `group_key`. *(Implemented with optional `include_b_ref=False` for research-first pilot mode.)*
+- [x] **P6-T4** `data/splits.py`: 70/15/15 stratified by label × ecosystem, grouped by `group_key`, `stress` for N4, B_REF train/test; `min_stratum_size` abort (A45); leakage query (BACKEND_SCHEMA §9.3).
+- [x] **P6-T5** Snapshot writer: canonical CSV hash (BACKEND_SCHEMA §7.4), single transaction insert; `falcon data build`, `falcon data stats`.
 
 **Tests:** split determinism (same seed ⇒ same split); grouped collisions (`foo-bar`, `foo_bar`, `foobar` in one split); no name in two splits (AC-13.1); stress rows never in train/val/test; double-check drops a name that became registered; stratum-too-small aborts; CSV hash stable; builder with all sources mocked (respx) and with one source unreachable.
 **Done when:** AC-13.1 passes; a real snapshot exists; `falcon data stats` output is saved for the paper.
@@ -190,7 +190,9 @@ Parallelism allowed: P5 alongside P3/P4; P7 alongside P8; P11 any time after P4.
 
 ---
 
-## P7 — Model A (L)
+> **Research-First Scope Decision (2026-12-14):** **P7–P12** (full Model B `B_REF` training/evaluation, calibration CLI commands, VS Code extension, and release hardening) are **deferred** by explicit user decision to prioritize delivering a leakage-checked dataset (`P6-T3..T5`), Model A baseline/ablation experiments, and reproducible paper artifacts (`research/`). Model A inference (`src/falcon/models/{features_a,experiment_a,services}.py`) and `falcon check` demo integration (`R5`) are complete; `P7` CLI packaging (`falcon train/models`), `P8` Model B, `P9`, `P10` CLI harness, `P11`, and `P12` remain deferred below.
+
+## P7 — Model A (L) *(Deferred to post-paper productization; core R2 training/loader implemented)*
 **Goal:** hallucination-likelihood classifier trained, calibrated, registered and servable.
 **Depends on:** P6.
 

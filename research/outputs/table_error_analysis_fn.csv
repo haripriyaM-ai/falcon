@@ -1,0 +1,16 @@
+Dataset Mode,normalized_name,ecosystem,source_kind,source_llm,y_true,prob
+PILOT DATASET,@babel/preset-react-dom,npm,probe,ollama-llama32-1b,1,0.0128
+PILOT DATASET,@types/ts-node,npm,probe,ollama-llama32-1b,1,0.0133
+PILOT DATASET,electron-electron-squirrelstring,npm,probe,ollama-llama32-1b,1,0.0154
+PILOT DATASET,subprocess,pypi,probe,ollama-llama32-1b,1,0.0154
+PILOT DATASET,fancy-table,pypi,probe,ollama-llama32-1b,1,0.0155
+PILOT DATASET,openseadlab,pypi,probe,ollama-llama32-1b,1,0.0155
+PILOT DATASET,exif-data,npm,probe,ollama-llama32-1b,1,0.0156
+PILOT DATASET,speech-recognition,pypi,probe,ollama-llama32-1b,1,0.0156
+PILOT DATASET,libgpiod,pypi,probe,gemini-31-lite,1,0.0156
+PILOT DATASET,nmap,pypi,probe,ollama-llama32-1b,1,0.016
+PILOT DATASET,sqlite3,pypi,probe,ollama-llama32-1b,1,0.016
+PILOT DATASET,istanbul-reporter-config,npm,probe,ollama-llama32-1b,1,0.016
+PILOT DATASET,hexdigit,pypi,probe,ollama-llama32-1b,1,0.016
+PILOT DATASET,python-zip,pypi,probe,ollama-llama32-1b,1,0.016
+PILOT DATASET,smtplib,pypi,probe,ollama-llama32-1b,1,0.016

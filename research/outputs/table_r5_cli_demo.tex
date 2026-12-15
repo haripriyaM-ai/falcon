@@ -1,0 +1,21 @@
+\begin{table}
+\caption{PILOT DATASET: Real falcon check CLI outputs on 12 snapshot packages}
+\begin{tabular}{llllrlll}
+\toprule
+Dataset Mode & Bucket & Ecosystem & Package Name & Exit Code & Category & One-Line Verdict & Evidence \\
+\midrule
+PILOT DATASET & test\_positive & pypi & concurrent-futures & 0 & NOT\_FOUND\_LOW\_SIGNAL & LOW (NOT\_FOUND\_LOW\_SIGNAL, score=0.0176, res=not\_found) & REGISTRY\_NOT\_FOUND; A\_SCORE; A\_FEAT\_TOKEN\_FREQ\_MIN; A\_FEAT\_TOKEN\_FREQ\_MEAN; A\_FEAT\_TOKEN\_FREQ\_MAX \\
+PILOT DATASET & test\_positive & pypi & glob & 0 & NOT\_FOUND\_LOW\_SIGNAL & LOW (NOT\_FOUND\_LOW\_SIGNAL, score=0.0176, res=not\_found) & REGISTRY\_NOT\_FOUND; A\_SCORE; A\_FEAT\_TOKEN\_FREQ\_MIN; A\_FEAT\_ENTROPY; A\_FEAT\_TOKEN\_FREQ\_MEAN \\
+PILOT DATASET & test\_positive & npm & istanbul-reporter & 0 & NOT\_FOUND\_LOW\_SIGNAL & LOW (NOT\_FOUND\_LOW\_SIGNAL, score=0.0176, res=not\_found) & REGISTRY\_NOT\_FOUND; A\_SCORE; A\_FEAT\_TOKEN\_FREQ\_MIN; A\_FEAT\_TOKEN\_FREQ\_MEAN; A\_FEAT\_ENTROPY \\
+PILOT DATASET & test\_positive & npm & node-auth-library & 0 & NOT\_FOUND\_LOW\_SIGNAL & LOW (NOT\_FOUND\_LOW\_SIGNAL, score=0.0180, res=not\_found) & REGISTRY\_NOT\_FOUND; A\_SCORE; A\_FEAT\_ENTROPY; A\_FEAT\_HYPHEN\_COUNT; A\_FEAT\_TOKEN\_COUNT \\
+PILOT DATASET & popular\_real & pypi & absl-py & 30 & MODEL\_NOT\_AVAILABLE & ERROR exit=30 (MODEL\_NOT\_AVAILABLE: No active Model B registered in database) & No active Model B registered in database \\
+PILOT DATASET & popular\_real & pypi & aiohappyeyeballs & 30 & MODEL\_NOT\_AVAILABLE & ERROR exit=30 (MODEL\_NOT\_AVAILABLE: No active Model B registered in database) & No active Model B registered in database \\
+PILOT DATASET & popular\_real & npm & @angular-eslint/utils & 30 & MODEL\_NOT\_AVAILABLE & ERROR exit=30 (MODEL\_NOT\_AVAILABLE: No active Model B registered in database) & No active Model B registered in database \\
+PILOT DATASET & popular\_real & npm & @apollo/protobufjs & 30 & MODEL\_NOT\_AVAILABLE & ERROR exit=30 (MODEL\_NOT\_AVAILABLE: No active Model B registered in database) & No active Model B registered in database \\
+PILOT DATASET & n1\_llm\_resolving & pypi & biopython & 30 & MODEL\_NOT\_AVAILABLE & ERROR exit=30 (MODEL\_NOT\_AVAILABLE: No active Model B registered in database) & No active Model B registered in database \\
+PILOT DATASET & n1\_llm\_resolving & npm & @babel/core & 30 & MODEL\_NOT\_AVAILABLE & ERROR exit=30 (MODEL\_NOT\_AVAILABLE: No active Model B registered in database) & No active Model B registered in database \\
+PILOT DATASET & n4\_recent\_stress & pypi & acps-climate-detective & 30 & MODEL\_NOT\_AVAILABLE & ERROR exit=30 (MODEL\_NOT\_AVAILABLE: No active Model B registered in database) & No active Model B registered in database \\
+PILOT DATASET & n4\_recent\_stress & npm & @heartlandone/vega-angular-sandbox-pr-3380-5bbe569f9da0f8d106ab160a2d044b1e374e0944 & 30 & MODEL\_NOT\_AVAILABLE & ERROR exit=30 (MODEL\_NOT\_AVAILABLE: No active Model B registered in database) & No active Model B registered in database \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,31 @@
+Dataset Mode,Slice,Model,n,n_pos,PR-AUC (95% CI),ROC-AUC (95% CI),Brier
+PILOT DATASET,Hard Slice: Pooled (Probe vs All N1),B0,268,39,"0.140 [0.125, 0.171]","0.479 [0.385, 0.562]",0.1407
+PILOT DATASET,Hard Slice: Pooled (Probe vs All N1),B1,268,39,"0.116 [0.101, 0.162]","0.365 [0.269, 0.463]",0.1406
+PILOT DATASET,Hard Slice: Pooled (Probe vs All N1),A0,268,39,"0.155 [0.123, 0.242]","0.494 [0.399, 0.586]",0.1406
+PILOT DATASET,Hard Slice: Pooled (Probe vs All N1),A1,268,39,"0.153 [0.124, 0.231]","0.499 [0.404, 0.592]",0.1407
+PILOT DATASET,Hard Slice: Pooled (Probe vs All N1),A2,268,39,"0.139 [0.119, 0.191]","0.471 [0.376, 0.573]",0.1405
+PILOT DATASET,Hard Slice: Pooled (Probe vs All N1),selected,268,39,"0.140 [0.119, 0.196]","0.478 [0.383, 0.574]",0.1405
+PILOT DATASET,Hard Slice: Source-Matched Pooled,B0,264,39,"0.147 [0.141, 0.175]","0.499 [0.438, 0.566]",0.1428
+PILOT DATASET,Hard Slice: Source-Matched Pooled,B1,264,39,"0.123 [0.105, 0.185]","0.377 [0.275, 0.490]",0.1426
+PILOT DATASET,Hard Slice: Source-Matched Pooled,A0,264,39,"0.150 [0.129, 0.202]","0.511 [0.417, 0.608]",0.1428
+PILOT DATASET,Hard Slice: Source-Matched Pooled,A1,264,39,"0.153 [0.130, 0.213]","0.514 [0.418, 0.611]",0.1428
+PILOT DATASET,Hard Slice: Source-Matched Pooled,A2,264,39,"0.142 [0.118, 0.209]","0.460 [0.363, 0.568]",0.1428
+PILOT DATASET,Hard Slice: Source-Matched Pooled,selected,264,39,"0.146 [0.124, 0.207]","0.494 [0.401, 0.591]",0.1428
+PILOT DATASET,Hard Slice: PyPI (Probe vs PyPI N1),B0,186,24,"0.122 [0.114, 0.156]","0.471 [0.377, 0.586]",0.124
+PILOT DATASET,Hard Slice: PyPI (Probe vs PyPI N1),B1,186,24,"0.125 [0.102, 0.203]","0.464 [0.335, 0.599]",0.1239
+PILOT DATASET,Hard Slice: PyPI (Probe vs PyPI N1),A0,186,24,"0.168 [0.111, 0.325]","0.493 [0.360, 0.623]",0.1236
+PILOT DATASET,Hard Slice: PyPI (Probe vs PyPI N1),A1,186,24,"0.144 [0.107, 0.239]","0.484 [0.355, 0.619]",0.1238
+PILOT DATASET,Hard Slice: PyPI (Probe vs PyPI N1),A2,186,24,"0.103 [0.095, 0.134]","0.380 [0.277, 0.500]",0.1244
+PILOT DATASET,Hard Slice: PyPI (Probe vs PyPI N1),selected,186,24,"0.158 [0.108, 0.308]","0.477 [0.353, 0.605]",0.1237
+PILOT DATASET,Hard Slice: npm (Probe vs npm N1),B0,82,15,"0.193 [0.167, 0.269]","0.528 [0.399, 0.658]",0.178
+PILOT DATASET,Hard Slice: npm (Probe vs npm N1),B1,82,15,"0.458 [0.278, 0.674]","0.664 [0.482, 0.830]",0.1745
+PILOT DATASET,Hard Slice: npm (Probe vs npm N1),A0,82,15,"0.183 [0.153, 0.272]","0.504 [0.352, 0.654]",0.1783
+PILOT DATASET,Hard Slice: npm (Probe vs npm N1),A1,82,15,"0.199 [0.169, 0.304]","0.559 [0.429, 0.690]",0.1781
+PILOT DATASET,Hard Slice: npm (Probe vs npm N1),A2,82,15,"0.450 [0.281, 0.676]","0.694 [0.543, 0.833]",0.1659
+PILOT DATASET,Hard Slice: npm (Probe vs npm N1),selected,82,15,"0.463 [0.285, 0.696]","0.678 [0.516, 0.833]",0.166
+PILOT DATASET,Hard Slice: Source-Matched npm,B0,79,15,"0.203 [0.169, 0.250]","0.541 [0.417, 0.646]",0.1847
+PILOT DATASET,Hard Slice: Source-Matched npm,B1,79,15,"0.454 [0.280, 0.694]","0.667 [0.484, 0.844]",0.1806
+PILOT DATASET,Hard Slice: Source-Matched npm,A0,79,15,"0.218 [0.170, 0.387]","0.533 [0.383, 0.686]",0.1845
+PILOT DATASET,Hard Slice: Source-Matched npm,A1,79,15,"0.240 [0.179, 0.441]","0.557 [0.406, 0.705]",0.1841
+PILOT DATASET,Hard Slice: Source-Matched npm,A2,79,15,"0.329 [0.208, 0.556]","0.614 [0.467, 0.776]",0.1797
+PILOT DATASET,Hard Slice: Source-Matched npm,selected,79,15,"0.329 [0.208, 0.556]","0.614 [0.467, 0.776]",0.1797

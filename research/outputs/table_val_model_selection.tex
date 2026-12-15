@@ -1,0 +1,15 @@
+\begin{table}
+\caption{PILOT DATASET: Inner-validation PR-AUC model selection across scopes}
+\begin{tabular}{llrrrrrrrl}
+\toprule
+Dataset Mode & Scope & n\_core & n\_pos & Val PR-AUC B0 & Val PR-AUC B1 & Val PR-AUC A0 & Val PR-AUC A1 & Val PR-AUC A2 & Selected (Overall) \\
+\midrule
+PILOT DATASET & Pooled (PyPI + npm) & 2188 & 39 & 0.017000 & 0.020000 & 0.025000 & 0.026000 & 0.028000 & A2 \\
+PILOT DATASET & PyPI Only & 1116 & 24 & 0.021000 & 0.033000 & 0.033000 & 0.033000 & 0.032000 & A1 \\
+PILOT DATASET & npm Only & 1072 & 15 & 0.014000 & 0.043000 & 0.022000 & 0.036000 & 0.127000 & A2 \\
+PILOT DATASET & Source-Matched Pooled & 2184 & 39 & 0.018000 & 0.020000 & 0.025000 & 0.024000 & 0.021000 & A0 \\
+PILOT DATASET & Source-Matched PyPI & 1115 & 24 & 0.021000 & 0.028000 & 0.034000 & 0.031000 & 0.026000 & A0 \\
+PILOT DATASET & Source-Matched npm & 1069 & 15 & 0.014000 & 0.042000 & 0.020000 & 0.021000 & 0.110000 & A2 \\
+\bottomrule
+\end{tabular}
+\end{table}

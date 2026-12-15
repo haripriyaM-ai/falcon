@@ -1,0 +1,28 @@
+\begin{table}
+\caption{PILOT DATASET: Probe positives and N1 negatives by LLM source}
+\begin{tabular}{lllrllr}
+\toprule
+role & ecosystem & split & label & source\_kind & source\_llm & count \\
+\midrule
+A & npm & test & 1 & probe & ollama-llama32-1b & 2 \\
+A & npm & test & 0 & n1\_llm\_resolving & gemini-31-lite & 1 \\
+A & npm & test & 0 & n1\_llm\_resolving & ollama-llama32-1b & 9 \\
+A & npm & train & 1 & probe & ollama-llama32-1b & 11 \\
+A & npm & train & 0 & n1\_llm\_resolving & gemini-31-lite & 2 \\
+A & npm & train & 0 & n1\_llm\_resolving & ollama-llama32-1b & 45 \\
+A & npm & val & 1 & probe & ollama-llama32-1b & 2 \\
+A & npm & val & 0 & n1\_llm\_resolving & ollama-llama32-1b & 10 \\
+A & pypi & test & 1 & probe & ollama-llama32-1b & 4 \\
+A & pypi & test & 0 & n1\_llm\_resolving & gemini-31-lite & 12 \\
+A & pypi & test & 0 & n1\_llm\_resolving & ollama-llama32-1b & 6 \\
+A & pypi & train & 1 & probe & gemini-31-lite & 1 \\
+A & pypi & train & 1 & probe & ollama-llama32-1b & 15 \\
+A & pypi & train & 0 & n1\_llm\_resolving & gemini-31-lite & 84 \\
+A & pypi & train & 0 & n1\_llm\_resolving & gemini-38-flash & 1 \\
+A & pypi & train & 0 & n1\_llm\_resolving & ollama-llama32-1b & 31 \\
+A & pypi & val & 1 & probe & ollama-llama32-1b & 4 \\
+A & pypi & val & 0 & n1\_llm\_resolving & gemini-31-lite & 19 \\
+A & pypi & val & 0 & n1\_llm\_resolving & ollama-llama32-1b & 9 \\
+\bottomrule
+\end{tabular}
+\end{table}

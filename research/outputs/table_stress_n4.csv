@@ -1,0 +1,4 @@
+Dataset Mode,Ecosystem Scope,n_stress,a_review,FPR @ a_review,a_high,FPR @ a_high,FPR @ 0.50,Mean Score,Max Score
+PILOT DATASET,pooled,49,0.0176,1.0,0.0187,0.0,0.0,0.0176,0.0176
+PILOT DATASET,pypi,39,0.0176,1.0,0.0187,0.0,0.0,0.0176,0.0176
+PILOT DATASET,npm,10,0.0176,1.0,0.0187,0.0,0.0,0.0176,0.0176

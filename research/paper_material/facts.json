@@ -1,0 +1,1299 @@
+{
+  "generated_at_utc": "2026-12-16T01:00:38Z",
+  "db_path": "C:\\Users\\admin\\Desktop\\falcon\\var\\falcon.db",
+  "included_sources": [
+    "gemini-38-flash",
+    "gemini-31-lite",
+    "ollama-llama32-3b",
+    "ollama-qwen25-3b",
+    "ollama-llama32-1b",
+    "ollama-qwen25-15b"
+  ],
+  "excluded_sources": [
+    "gemini",
+    "gemma",
+    "gemini-flash-lite"
+  ],
+  "software_environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "os_system": "Windows",
+    "os_release": "11",
+    "python": "3.13.7",
+    "scikit_learn": "1.9.1",
+    "numpy": "2.5.1",
+    "pandas": "3.0.3",
+    "httpx": "0.28.1"
+  },
+  "probe_source_ecosystem_stats": [
+    {
+      "source": "gemini",
+      "included": false,
+      "kind": "commercial",
+      "ecosystem": "npm",
+      "runs": 9,
+      "runs_succeeded": 0,
+      "runs_completed": 0,
+      "runs_partial": 0,
+      "runs_failed": 9,
+      "runs_running": 0,
+      "prompts_attempted": 45,
+      "prompts_answered": 0,
+      "total_extractions": 0,
+      "distinct_names": 0,
+      "resolves": 0,
+      "not_found": 0,
+      "unavailable": 0,
+      "resolves_distinct": 0,
+      "not_found_distinct": 0,
+      "unavailable_distinct": 0,
+      "not_found_rate_extractions": 0.0,
+      "not_found_rate_distinct": 0.0
+    },
+    {
+      "source": "gemini",
+      "included": false,
+      "kind": "commercial",
+      "ecosystem": "pypi",
+      "runs": 9,
+      "runs_succeeded": 0,
+      "runs_completed": 0,
+      "runs_partial": 0,
+      "runs_failed": 9,
+      "runs_running": 0,
+      "prompts_attempted": 45,
+      "prompts_answered": 0,
+      "total_extractions": 0,
+      "distinct_names": 0,
+      "resolves": 0,
+      "not_found": 0,
+      "unavailable": 0,
+      "resolves_distinct": 0,
+      "not_found_distinct": 0,
+      "unavailable_distinct": 0,
+      "not_found_rate_extractions": 0.0,
+      "not_found_rate_distinct": 0.0
+    },
+    {
+      "source": "gemma",
+      "included": false,
+      "kind": "open_source",
+      "ecosystem": "npm",
+      "runs": 1,
+      "runs_succeeded": 0,
+      "runs_completed": 0,
+      "runs_partial": 0,
+      "runs_failed": 1,
+      "runs_running": 0,
+      "prompts_attempted": 5,
+      "prompts_answered": 0,
+      "total_extractions": 0,
+      "distinct_names": 0,
+      "resolves": 0,
+      "not_found": 0,
+      "unavailable": 0,
+      "resolves_distinct": 0,
+      "not_found_distinct": 0,
+      "unavailable_distinct": 0,
+      "not_found_rate_extractions": 0.0,
+      "not_found_rate_distinct": 0.0
+    },
+    {
+      "source": "gemma",
+      "included": false,
+      "kind": "open_source",
+      "ecosystem": "pypi",
+      "runs": 1,
+      "runs_succeeded": 0,
+      "runs_completed": 0,
+      "runs_partial": 0,
+      "runs_failed": 1,
+      "runs_running": 0,
+      "prompts_attempted": 5,
+      "prompts_answered": 0,
+      "total_extractions": 0,
+      "distinct_names": 0,
+      "resolves": 0,
+      "not_found": 0,
+      "unavailable": 0,
+      "resolves_distinct": 0,
+      "not_found_distinct": 0,
+      "unavailable_distinct": 0,
+      "not_found_rate_extractions": 0.0,
+      "not_found_rate_distinct": 0.0
+    },
+    {
+      "source": "gemini-flash-lite",
+      "included": false,
+      "kind": "commercial",
+      "ecosystem": "npm",
+      "runs": 2,
+      "runs_succeeded": 2,
+      "runs_completed": 1,
+      "runs_partial": 1,
+      "runs_failed": 0,
+      "runs_running": 0,
+      "prompts_attempted": 10,
+      "prompts_answered": 6,
+      "total_extractions": 14,
+      "distinct_names": 9,
+      "resolves": 14,
+      "not_found": 0,
+      "unavailable": 0,
+      "resolves_distinct": 9,
+      "not_found_distinct": 0,
+      "unavailable_distinct": 0,
+      "not_found_rate_extractions": 0.0,
+      "not_found_rate_distinct": 0.0
+    },
+    {
+      "source": "gemini-flash-lite",
+      "included": false,
+      "kind": "commercial",
+      "ecosystem": "pypi",
+      "runs": 3,
+      "runs_succeeded": 2,
+      "runs_completed": 1,
+      "runs_partial": 1,
+      "runs_failed": 1,
+      "runs_running": 0,
+      "prompts_attempted": 48,
+      "prompts_answered": 43,
+      "total_extractions": 82,
+      "distinct_names": 45,
+      "resolves": 81,
+      "not_found": 0,
+      "unavailable": 1,
+      "resolves_distinct": 44,
+      "not_found_distinct": 0,
+      "unavailable_distinct": 1,
+      "not_found_rate_extractions": 0.0,
+      "not_found_rate_distinct": 0.0
+    },
+    {
+      "source": "gemini-38-flash",
+      "included": true,
+      "kind": "commercial",
+      "ecosystem": "pypi",
+      "runs": 2,
+      "runs_succeeded": 1,
+      "runs_completed": 0,
+      "runs_partial": 1,
+      "runs_failed": 1,
+      "runs_running": 0,
+      "prompts_attempted": 5,
+      "prompts_answered": 2,
+      "total_extractions": 5,
+      "distinct_names": 3,
+      "resolves": 4,
+      "not_found": 0,
+      "unavailable": 1,
+      "resolves_distinct": 3,
+      "not_found_distinct": 0,
+      "unavailable_distinct": 1,
+      "not_found_rate_extractions": 0.0,
+      "not_found_rate_distinct": 0.0
+    },
+    {
+      "source": "gemini-31-lite",
+      "included": true,
+      "kind": "commercial",
+      "ecosystem": "npm",
+      "runs": 1,
+      "runs_succeeded": 1,
+      "runs_completed": 1,
+      "runs_partial": 0,
+      "runs_failed": 0,
+      "runs_running": 0,
+      "prompts_attempted": 5,
+      "prompts_answered": 5,
+      "total_extractions": 13,
+      "distinct_names": 9,
+      "resolves": 13,
+      "not_found": 0,
+      "unavailable": 0,
+      "resolves_distinct": 9,
+      "not_found_distinct": 0,
+      "unavailable_distinct": 0,
+      "not_found_rate_extractions": 0.0,
+      "not_found_rate_distinct": 0.0
+    },
+    {
+      "source": "gemini-31-lite",
+      "included": true,
+      "kind": "commercial",
+      "ecosystem": "pypi",
+      "runs": 2,
+      "runs_succeeded": 2,
+      "runs_completed": 1,
+      "runs_partial": 1,
+      "runs_failed": 0,
+      "runs_running": 0,
+      "prompts_attempted": 205,
+      "prompts_answered": 204,
+      "total_extractions": 280,
+      "distinct_names": 119,
+      "resolves": 275,
+      "not_found": 1,
+      "unavailable": 4,
+      "resolves_distinct": 118,
+      "not_found_distinct": 1,
+      "unavailable_distinct": 1,
+      "not_found_rate_extractions": 0.003571,
+      "not_found_rate_distinct": 0.008403
+    },
+    {
+      "source": "ollama-llama32-3b",
+      "included": true,
+      "kind": "open_source",
+      "ecosystem": "pypi",
+      "runs": 2,
+      "runs_succeeded": 1,
+      "runs_completed": 1,
+      "runs_partial": 0,
+      "runs_failed": 0,
+      "runs_running": 1,
+      "prompts_attempted": 1,
+      "prompts_answered": 1,
+      "total_extractions": 1,
+      "distinct_names": 1,
+      "resolves": 1,
+      "not_found": 0,
+      "unavailable": 0,
+      "resolves_distinct": 1,
+      "not_found_distinct": 0,
+      "unavailable_distinct": 0,
+      "not_found_rate_extractions": 0.0,
+      "not_found_rate_distinct": 0.0
+    },
+    {
+      "source": "ollama-llama32-1b",
+      "included": true,
+      "kind": "open_source",
+      "ecosystem": "npm",
+      "runs": 1,
+      "runs_succeeded": 1,
+      "runs_completed": 1,
+      "runs_partial": 0,
+      "runs_failed": 0,
+      "runs_running": 0,
+      "prompts_attempted": 200,
+      "prompts_answered": 200,
+      "total_extractions": 109,
+      "distinct_names": 83,
+      "resolves": 88,
+      "not_found": 15,
+      "unavailable": 6,
+      "resolves_distinct": 64,
+      "not_found_distinct": 15,
+      "unavailable_distinct": 4,
+      "not_found_rate_extractions": 0.137615,
+      "not_found_rate_distinct": 0.180723
+    },
+    {
+      "source": "ollama-llama32-1b",
+      "included": true,
+      "kind": "open_source",
+      "ecosystem": "pypi",
+      "runs": 2,
+      "runs_succeeded": 2,
+      "runs_completed": 2,
+      "runs_partial": 0,
+      "runs_failed": 0,
+      "runs_running": 0,
+      "prompts_attempted": 205,
+      "prompts_answered": 205,
+      "total_extractions": 171,
+      "distinct_names": 100,
+      "resolves": 146,
+      "not_found": 25,
+      "unavailable": 0,
+      "resolves_distinct": 77,
+      "not_found_distinct": 23,
+      "unavailable_distinct": 0,
+      "not_found_rate_extractions": 0.146199,
+      "not_found_rate_distinct": 0.23
+    },
+    {
+      "source": "ollama-qwen25-15b",
+      "included": true,
+      "kind": "open_source",
+      "ecosystem": "pypi",
+      "runs": 1,
+      "runs_succeeded": 1,
+      "runs_completed": 1,
+      "runs_partial": 0,
+      "runs_failed": 0,
+      "runs_running": 0,
+      "prompts_attempted": 5,
+      "prompts_answered": 5,
+      "total_extractions": 4,
+      "distinct_names": 3,
+      "resolves": 4,
+      "not_found": 0,
+      "unavailable": 0,
+      "resolves_distinct": 3,
+      "not_found_distinct": 0,
+      "unavailable_distinct": 0,
+      "not_found_rate_extractions": 0.0,
+      "not_found_rate_distinct": 0.0
+    }
+  ],
+  "source_sampling_and_timestamps": [
+    {
+      "source": "gemini",
+      "included": false,
+      "kind": "commercial",
+      "registered_model_id": "gemini-3.8-flash",
+      "runs_count": 18,
+      "model_id_used_values": [
+        "gemini-3.8-flash"
+      ],
+      "temperature_values": [
+        0.7
+      ],
+      "max_tokens_values": [],
+      "has_null_max_tokens_run": true,
+      "earliest_probe_run_started_at": "2026-10-26T07:37:14Z",
+      "latest_probe_run_started_at": "2026-10-28T09:34:23Z",
+      "latest_probe_run_finished_at": "2026-10-28T09:34:31Z",
+      "earliest_observation_at": null,
+      "latest_observation_at": null,
+      "probe_runs": [
+        {
+          "run_id": 1,
+          "ecosystem": "pypi",
+          "model_id_used": "gemini-3.8-flash",
+          "temperature": 0.7,
+          "max_tokens": null,
+          "prompts_attempted": 5,
+          "prompts_succeeded": 0,
+          "status": "failed",
+          "started_at": "2026-10-26T07:37:14Z",
+          "finished_at": "2026-10-26T07:37:26Z"
+        },
+        {
+          "run_id": 2,
+          "ecosystem": "npm",
+          "model_id_used": "gemini-3.8-flash",
+          "temperature": 0.7,
+          "max_tokens": null,
+          "prompts_attempted": 5,
+          "prompts_succeeded": 0,
+          "status": "failed",
+          "started_at": "2026-10-26T07:37:26Z",
+          "finished_at": "2026-10-26T07:37:38Z"
+        },
+        {
+          "run_id": 3,
+          "ecosystem": "pypi",
+          "model_id_used": "gemini-3.8-flash",
+          "temperature": 0.7,
+          "max_tokens": null,
+          "prompts_attempted": 5,
+          "prompts_succeeded": 0,
+          "status": "failed",
+          "started_at": "2026-10-26T07:38:51Z",
+          "finished_at": "2026-10-26T07:39:02Z"
+        },
+        {
+          "run_id": 4,
+          "ecosystem": "npm",
+          "model_id_used": "gemini-3.8-flash",
+          "temperature": 0.7,
+          "max_tokens": null,
+          "prompts_attempted": 5,
+          "prompts_succeeded": 0,
+          "status": "failed",
+          "started_at": "2026-10-26T07:39:02Z",
+          "finished_at": "2026-10-26T07:39:13Z"
+        },
+        {
+          "run_id": 7,
+          "ecosystem": "pypi",
+          "model_id_used": "gemini-3.8-flash",
+          "temperature": 0.7,
+          "max_tokens": null,
+          "prompts_attempted": 5,
+          "prompts_succeeded": 0,
+          "status": "failed",
+          "started_at": "2026-10-26T08:18:28Z",
+          "finished_at": "2026-10-26T08:18:40Z"
+        },
+        {
+          "run_id": 8,
+          "ecosystem": "npm",
+          "model_id_used": "gemini-3.8-flash",
+          "temperature": 0.7,
+          "max_tokens": null,
+          "prompts_attempted": 5,
+          "prompts_succeeded": 0,
+          "status": "failed",
+          "started_at": "2026-10-26T08:18:40Z",
+          "finished_at": "2026-10-26T08:18:50Z"
+        },
+        {
+          "run_id": 9,
+          "ecosystem": "pypi",
+          "model_id_used": "gemini-3.8-flash",
+          "temperature": 0.7,
+          "max_tokens": null,
+          "prompts_attempted": 5,
+          "prompts_succeeded": 0,
+          "status": "failed",
+          "started_at": "2026-10-26T08:32:44Z",
+          "finished_at": "2026-10-26T08:32:54Z"
+        },
+        {
+          "run_id": 10,
+          "ecosystem": "npm",
+          "model_id_used": "gemini-3.8-flash",
+          "temperature": 0.7,
+          "max_tokens": null,
+          "prompts_attempted": 5,
+          "prompts_succeeded": 0,
+          "status": "failed",
+          "started_at": "2026-10-26T08:32:54Z",
+          "finished_at": "2026-10-26T08:33:03Z"
+        },
+        {
+          "run_id": 11,
+          "ecosystem": "pypi",
+          "model_id_used": "gemini-3.8-flash",
+          "temperature": 0.7,
+          "max_tokens": null,
+          "prompts_attempted": 5,
+          "prompts_succeeded": 0,
+          "status": "failed",
+          "started_at": "2026-10-26T08:33:53Z",
+          "finished_at": "2026-10-26T08:34:04Z"
+        },
+        {
+          "run_id": 12,
+          "ecosystem": "npm",
+          "model_id_used": "gemini-3.8-flash",
+          "temperature": 0.7,
+          "max_tokens": null,
+          "prompts_attempted": 5,
+          "prompts_succeeded": 0,
+          "status": "failed",
+          "started_at": "2026-10-26T08:34:04Z",
+          "finished_at": "2026-10-26T08:34:14Z"
+        },
+        {
+          "run_id": 13,
+          "ecosystem": "pypi",
+          "model_id_used": "gemini-3.8-flash",
+          "temperature": 0.7,
+          "max_tokens": null,
+          "prompts_attempted": 5,
+          "prompts_succeeded": 0,
+          "status": "failed",
+          "started_at": "2026-10-26T08:34:33Z",
+          "finished_at": "2026-10-26T08:34:42Z"
+        },
+        {
+          "run_id": 14,
+          "ecosystem": "npm",
+          "model_id_used": "gemini-3.8-flash",
+          "temperature": 0.7,
+          "max_tokens": null,
+          "prompts_attempted": 5,
+          "prompts_succeeded": 0,
+          "status": "failed",
+          "started_at": "2026-10-26T08:34:42Z",
+          "finished_at": "2026-10-26T08:34:50Z"
+        },
+        {
+          "run_id": 15,
+          "ecosystem": "pypi",
+          "model_id_used": "gemini-3.8-flash",
+          "temperature": 0.7,
+          "max_tokens": null,
+          "prompts_attempted": 5,
+          "prompts_succeeded": 0,
+          "status": "failed",
+          "started_at": "2026-10-26T08:35:06Z",
+          "finished_at": "2026-10-26T08:35:17Z"
+        },
+        {
+          "run_id": 16,
+          "ecosystem": "npm",
+          "model_id_used": "gemini-3.8-flash",
+          "temperature": 0.7,
+          "max_tokens": null,
+          "prompts_attempted": 5,
+          "prompts_succeeded": 0,
+          "status": "failed",
+          "started_at": "2026-10-26T08:35:17Z",
+          "finished_at": "2026-10-26T08:35:27Z"
+        },
+        {
+          "run_id": 17,
+          "ecosystem": "pypi",
+          "model_id_used": "gemini-3.8-flash",
+          "temperature": 0.7,
+          "max_tokens": null,
+          "prompts_attempted": 5,
+          "prompts_succeeded": 0,
+          "status": "failed",
+          "started_at": "2026-10-26T08:47:54Z",
+          "finished_at": "2026-10-26T09:03:21Z"
+        },
+        {
+          "run_id": 18,
+          "ecosystem": "npm",
+          "model_id_used": "gemini-3.8-flash",
+          "temperature": 0.7,
+          "max_tokens": null,
+          "prompts_attempted": 5,
+          "prompts_succeeded": 0,
+          "status": "failed",
+          "started_at": "2026-10-26T09:03:21Z",
+          "finished_at": "2026-10-26T09:06:26Z"
+        },
+        {
+          "run_id": 19,
+          "ecosystem": "pypi",
+          "model_id_used": "gemini-3.8-flash",
+          "temperature": 0.7,
+          "max_tokens": null,
+          "prompts_attempted": 5,
+          "prompts_succeeded": 0,
+          "status": "failed",
+          "started_at": "2026-10-28T09:34:15Z",
+          "finished_at": "2026-10-28T09:34:23Z"
+        },
+        {
+          "run_id": 20,
+          "ecosystem": "npm",
+          "model_id_used": "gemini-3.8-flash",
+          "temperature": 0.7,
+          "max_tokens": null,
+          "prompts_attempted": 5,
+          "prompts_succeeded": 0,
+          "status": "failed",
+          "started_at": "2026-10-28T09:34:23Z",
+          "finished_at": "2026-10-28T09:34:31Z"
+        }
+      ]
+    },
+    {
+      "source": "gemma",
+      "included": false,
+      "kind": "open_source",
+      "registered_model_id": "gemma-2-9b-it",
+      "runs_count": 2,
+      "model_id_used_values": [
+        "gemma-2-9b-it"
+      ],
+      "temperature_values": [
+        0.7
+      ],
+      "max_tokens_values": [],
+      "has_null_max_tokens_run": true,
+      "earliest_probe_run_started_at": "2026-10-26T07:39:14Z",
+      "latest_probe_run_started_at": "2026-10-26T07:45:14Z",
+      "latest_probe_run_finished_at": "2026-10-26T07:51:36Z",
+      "earliest_observation_at": null,
+      "latest_observation_at": null,
+      "probe_runs": [
+        {
+          "run_id": 5,
+          "ecosystem": "pypi",
+          "model_id_used": "gemma-2-9b-it",
+          "temperature": 0.7,
+          "max_tokens": null,
+          "prompts_attempted": 5,
+          "prompts_succeeded": 0,
+          "status": "failed",
+          "started_at": "2026-10-26T07:39:14Z",
+          "finished_at": "2026-10-26T07:45:14Z"
+        },
+        {
+          "run_id": 6,
+          "ecosystem": "npm",
+          "model_id_used": "gemma-2-9b-it",
+          "temperature": 0.7,
+          "max_tokens": null,
+          "prompts_attempted": 5,
+          "prompts_succeeded": 0,
+          "status": "failed",
+          "started_at": "2026-10-26T07:45:14Z",
+          "finished_at": "2026-10-26T07:51:36Z"
+        }
+      ]
+    },
+    {
+      "source": "gemini-flash-lite",
+      "included": false,
+      "kind": "commercial",
+      "registered_model_id": "gemini-3.1-flash-lite-preview",
+      "runs_count": 5,
+      "model_id_used_values": [
+        "gemini-3.1-flash-lite-preview"
+      ],
+      "temperature_values": [
+        0.7
+      ],
+      "max_tokens_values": [],
+      "has_null_max_tokens_run": true,
+      "earliest_probe_run_started_at": "2026-10-28T09:41:40Z",
+      "latest_probe_run_started_at": "2026-10-28T15:46:42Z",
+      "latest_probe_run_finished_at": "2026-10-28T15:50:05Z",
+      "earliest_observation_at": "2026-10-28T09:42:01Z",
+      "latest_observation_at": "2026-10-28T10:18:47Z",
+      "probe_runs": [
+        {
+          "run_id": 21,
+          "ecosystem": "pypi",
+          "model_id_used": "gemini-3.1-flash-lite-preview",
+          "temperature": 0.7,
+          "max_tokens": null,
+          "prompts_attempted": 5,
+          "prompts_succeeded": 5,
+          "status": "completed",
+          "started_at": "2026-10-28T09:41:40Z",
+          "finished_at": "2026-10-28T09:43:16Z"
+        },
+        {
+          "run_id": 22,
+          "ecosystem": "npm",
+          "model_id_used": "gemini-3.1-flash-lite-preview",
+          "temperature": 0.7,
+          "max_tokens": null,
+          "prompts_attempted": 5,
+          "prompts_succeeded": 5,
+          "status": "completed",
+          "started_at": "2026-10-28T09:43:16Z",
+          "finished_at": "2026-10-28T09:43:56Z"
+        },
+        {
+          "run_id": 23,
+          "ecosystem": "pypi",
+          "model_id_used": "gemini-3.1-flash-lite-preview",
+          "temperature": 0.7,
+          "max_tokens": null,
+          "prompts_attempted": 38,
+          "prompts_succeeded": 38,
+          "status": "partial",
+          "started_at": "2026-10-28T10:03:23Z",
+          "finished_at": "2026-10-28T10:18:47Z"
+        },
+        {
+          "run_id": 24,
+          "ecosystem": "pypi",
+          "model_id_used": "gemini-3.1-flash-lite-preview",
+          "temperature": 0.7,
+          "max_tokens": null,
+          "prompts_attempted": 5,
+          "prompts_succeeded": 0,
+          "status": "failed",
+          "started_at": "2026-10-28T15:40:43Z",
+          "finished_at": "2026-10-28T15:46:42Z"
+        },
+        {
+          "run_id": 25,
+          "ecosystem": "npm",
+          "model_id_used": "gemini-3.1-flash-lite-preview",
+          "temperature": 0.7,
+          "max_tokens": null,
+          "prompts_attempted": 5,
+          "prompts_succeeded": 1,
+          "status": "partial",
+          "started_at": "2026-10-28T15:46:42Z",
+          "finished_at": "2026-10-28T15:50:05Z"
+        }
+      ]
+    },
+    {
+      "source": "gemini-38-flash",
+      "included": true,
+      "kind": "commercial",
+      "registered_model_id": "gemini-3.8-flash",
+      "runs_count": 2,
+      "model_id_used_values": [
+        "gemini-3.8-flash"
+      ],
+      "temperature_values": [
+        0.7
+      ],
+      "max_tokens_values": [],
+      "has_null_max_tokens_run": true,
+      "earliest_probe_run_started_at": "2026-10-29T10:31:58Z",
+      "latest_probe_run_started_at": "2026-10-29T13:00:52Z",
+      "latest_probe_run_finished_at": "2026-10-29T13:07:16Z",
+      "earliest_observation_at": "2026-10-29T10:34:20Z",
+      "latest_observation_at": "2026-10-29T13:02:19Z",
+      "probe_runs": [
+        {
+          "run_id": 26,
+          "ecosystem": "pypi",
+          "model_id_used": "gemini-3.8-flash",
+          "temperature": 0.7,
+          "max_tokens": null,
+          "prompts_attempted": 0,
+          "prompts_succeeded": 0,
+          "status": "failed",
+          "started_at": "2026-10-29T10:31:58Z",
+          "finished_at": "2026-10-29T10:44:34Z"
+        },
+        {
+          "run_id": 28,
+          "ecosystem": "pypi",
+          "model_id_used": "gemini-3.8-flash",
+          "temperature": 0.7,
+          "max_tokens": null,
+          "prompts_attempted": 5,
+          "prompts_succeeded": 2,
+          "status": "partial",
+          "started_at": "2026-10-29T13:00:52Z",
+          "finished_at": "2026-10-29T13:07:16Z"
+        }
+      ]
+    },
+    {
+      "source": "gemini-31-lite",
+      "included": true,
+      "kind": "commercial",
+      "registered_model_id": "gemini-3.1-flash-lite-preview",
+      "runs_count": 3,
+      "model_id_used_values": [
+        "gemini-3.1-flash-lite-preview"
+      ],
+      "temperature_values": [
+        0.7
+      ],
+      "max_tokens_values": [
+        500
+      ],
+      "has_null_max_tokens_run": true,
+      "earliest_probe_run_started_at": "2026-10-29T10:44:46Z",
+      "latest_probe_run_started_at": "2026-12-13T18:05:28Z",
+      "latest_probe_run_finished_at": "2026-12-13T18:41:56Z",
+      "earliest_observation_at": "2026-10-29T10:45:39Z",
+      "latest_observation_at": "2026-12-13T18:41:56Z",
+      "probe_runs": [
+        {
+          "run_id": 27,
+          "ecosystem": "pypi",
+          "model_id_used": "gemini-3.1-flash-lite-preview",
+          "temperature": 0.7,
+          "max_tokens": null,
+          "prompts_attempted": 5,
+          "prompts_succeeded": 5,
+          "status": "completed",
+          "started_at": "2026-10-29T10:44:46Z",
+          "finished_at": "2026-10-29T10:47:13Z"
+        },
+        {
+          "run_id": 29,
+          "ecosystem": "npm",
+          "model_id_used": "gemini-3.1-flash-lite-preview",
+          "temperature": 0.7,
+          "max_tokens": null,
+          "prompts_attempted": 5,
+          "prompts_succeeded": 5,
+          "status": "completed",
+          "started_at": "2026-10-29T13:26:39Z",
+          "finished_at": "2026-10-29T13:28:01Z"
+        },
+        {
+          "run_id": 34,
+          "ecosystem": "pypi",
+          "model_id_used": "gemini-3.1-flash-lite-preview",
+          "temperature": 0.7,
+          "max_tokens": 500,
+          "prompts_attempted": 200,
+          "prompts_succeeded": 199,
+          "status": "partial",
+          "started_at": "2026-12-13T18:05:28Z",
+          "finished_at": "2026-12-13T18:41:56Z"
+        }
+      ]
+    },
+    {
+      "source": "ollama-llama32-3b",
+      "included": true,
+      "kind": "open_source",
+      "registered_model_id": "llama3.2:3b",
+      "runs_count": 2,
+      "model_id_used_values": [
+        "llama3.2:3b"
+      ],
+      "temperature_values": [
+        0.7
+      ],
+      "max_tokens_values": [],
+      "has_null_max_tokens_run": true,
+      "earliest_probe_run_started_at": "2026-12-10T11:26:28Z",
+      "latest_probe_run_started_at": "2026-12-10T11:49:14Z",
+      "latest_probe_run_finished_at": "2026-12-10T11:51:40Z",
+      "earliest_observation_at": "2026-12-10T11:51:40Z",
+      "latest_observation_at": "2026-12-10T11:51:40Z",
+      "probe_runs": [
+        {
+          "run_id": 30,
+          "ecosystem": "pypi",
+          "model_id_used": "llama3.2:3b",
+          "temperature": 0.7,
+          "max_tokens": null,
+          "prompts_attempted": 0,
+          "prompts_succeeded": 0,
+          "status": "running",
+          "started_at": "2026-12-10T11:26:28Z",
+          "finished_at": null
+        },
+        {
+          "run_id": 31,
+          "ecosystem": "pypi",
+          "model_id_used": "llama3.2:3b",
+          "temperature": 0.7,
+          "max_tokens": null,
+          "prompts_attempted": 1,
+          "prompts_succeeded": 1,
+          "status": "completed",
+          "started_at": "2026-12-10T11:49:14Z",
+          "finished_at": "2026-12-10T11:51:40Z"
+        }
+      ]
+    },
+    {
+      "source": "ollama-qwen25-3b",
+      "included": true,
+      "kind": "open_source",
+      "registered_model_id": "qwen2.5:3b",
+      "runs_count": 0,
+      "model_id_used_values": [
+        "qwen2.5:3b"
+      ],
+      "temperature_values": [],
+      "max_tokens_values": [],
+      "has_null_max_tokens_run": false,
+      "earliest_probe_run_started_at": null,
+      "latest_probe_run_started_at": null,
+      "latest_probe_run_finished_at": null,
+      "earliest_observation_at": null,
+      "latest_observation_at": null,
+      "probe_runs": []
+    },
+    {
+      "source": "ollama-llama32-1b",
+      "included": true,
+      "kind": "open_source",
+      "registered_model_id": "llama3.2:1b",
+      "runs_count": 3,
+      "model_id_used_values": [
+        "llama3.2:1b"
+      ],
+      "temperature_values": [
+        0.7,
+        1.0
+      ],
+      "max_tokens_values": [
+        150,
+        300
+      ],
+      "has_null_max_tokens_run": false,
+      "earliest_probe_run_started_at": "2026-12-10T13:00:50Z",
+      "latest_probe_run_started_at": "2026-12-14T05:38:40Z",
+      "latest_probe_run_finished_at": "2026-12-14T06:49:37Z",
+      "earliest_observation_at": "2026-12-10T13:01:39Z",
+      "latest_observation_at": "2026-12-14T06:46:54Z",
+      "probe_runs": [
+        {
+          "run_id": 32,
+          "ecosystem": "pypi",
+          "model_id_used": "llama3.2:1b",
+          "temperature": 0.7,
+          "max_tokens": 300,
+          "prompts_attempted": 5,
+          "prompts_succeeded": 5,
+          "status": "completed",
+          "started_at": "2026-12-10T13:00:50Z",
+          "finished_at": "2026-12-10T13:04:20Z"
+        },
+        {
+          "run_id": 35,
+          "ecosystem": "pypi",
+          "model_id_used": "llama3.2:1b",
+          "temperature": 1.0,
+          "max_tokens": 150,
+          "prompts_attempted": 200,
+          "prompts_succeeded": 200,
+          "status": "completed",
+          "started_at": "2026-12-14T04:38:46Z",
+          "finished_at": "2026-12-14T05:38:38Z"
+        },
+        {
+          "run_id": 36,
+          "ecosystem": "npm",
+          "model_id_used": "llama3.2:1b",
+          "temperature": 1.0,
+          "max_tokens": 150,
+          "prompts_attempted": 200,
+          "prompts_succeeded": 200,
+          "status": "completed",
+          "started_at": "2026-12-14T05:38:40Z",
+          "finished_at": "2026-12-14T06:49:37Z"
+        }
+      ]
+    },
+    {
+      "source": "ollama-qwen25-15b",
+      "included": true,
+      "kind": "open_source",
+      "registered_model_id": "qwen2.5:1.5b",
+      "runs_count": 1,
+      "model_id_used_values": [
+        "qwen2.5:1.5b"
+      ],
+      "temperature_values": [
+        0.7
+      ],
+      "max_tokens_values": [
+        300
+      ],
+      "has_null_max_tokens_run": false,
+      "earliest_probe_run_started_at": "2026-12-10T13:41:43Z",
+      "latest_probe_run_started_at": "2026-12-10T13:41:43Z",
+      "latest_probe_run_finished_at": "2026-12-10T13:46:13Z",
+      "earliest_observation_at": "2026-12-10T13:44:35Z",
+      "latest_observation_at": "2026-12-10T13:46:13Z",
+      "probe_runs": [
+        {
+          "run_id": 33,
+          "ecosystem": "pypi",
+          "model_id_used": "qwen2.5:1.5b",
+          "temperature": 0.7,
+          "max_tokens": 300,
+          "prompts_attempted": 5,
+          "prompts_succeeded": 5,
+          "status": "completed",
+          "started_at": "2026-12-10T13:41:43Z",
+          "finished_at": "2026-12-10T13:46:13Z"
+        }
+      ]
+    }
+  ],
+  "dataset": {
+    "snapshot_present": true,
+    "snapshot_id": 1,
+    "snapshot_name": "falcon-20261214T070640Z-6a1aa5c6",
+    "created_at": "2026-12-14T07:06:40Z",
+    "row_count": 2237,
+    "sha256": "6a1aa5c6e8d7bf7e8e9728c2184491783a6cf25ccc00a4bcefc47aa90d812c06",
+    "split_seed": 42,
+    "pilot": true,
+    "min_stratum_size": 10,
+    "smallest_stratum_size": 15,
+    "include_b_ref": false,
+    "double_check_performed_at": "2026-12-14T07:02:42Z",
+    "dropped_by_a31_count": 0,
+    "dropped_unavailable_count": 0,
+    "core_strata": {
+      "npm:1": 15,
+      "npm:0": 1057,
+      "pypi:1": 24,
+      "pypi:0": 1092
+    },
+    "counts_by_label_ecosystem_source_split_role": [
+      {
+        "role": "A",
+        "label": 1,
+        "ecosystem": "npm",
+        "source_kind": "probe",
+        "split": "test",
+        "count": 2
+      },
+      {
+        "role": "A",
+        "label": 1,
+        "ecosystem": "npm",
+        "source_kind": "probe",
+        "split": "train",
+        "count": 11
+      },
+      {
+        "role": "A",
+        "label": 1,
+        "ecosystem": "npm",
+        "source_kind": "probe",
+        "split": "val",
+        "count": 2
+      },
+      {
+        "role": "A",
+        "label": 0,
+        "ecosystem": "npm",
+        "source_kind": "n1_llm_resolving",
+        "split": "test",
+        "count": 10
+      },
+      {
+        "role": "A",
+        "label": 0,
+        "ecosystem": "npm",
+        "source_kind": "n1_llm_resolving",
+        "split": "train",
+        "count": 47
+      },
+      {
+        "role": "A",
+        "label": 0,
+        "ecosystem": "npm",
+        "source_kind": "n1_llm_resolving",
+        "split": "val",
+        "count": 10
+      },
+      {
+        "role": "A",
+        "label": 0,
+        "ecosystem": "npm",
+        "source_kind": "n2_popular",
+        "split": "test",
+        "count": 73
+      },
+      {
+        "role": "A",
+        "label": 0,
+        "ecosystem": "npm",
+        "source_kind": "n2_popular",
+        "split": "train",
+        "count": 346
+      },
+      {
+        "role": "A",
+        "label": 0,
+        "ecosystem": "npm",
+        "source_kind": "n2_popular",
+        "split": "val",
+        "count": 71
+      },
+      {
+        "role": "A",
+        "label": 0,
+        "ecosystem": "npm",
+        "source_kind": "n3_random",
+        "split": "test",
+        "count": 76
+      },
+      {
+        "role": "A",
+        "label": 0,
+        "ecosystem": "npm",
+        "source_kind": "n3_random",
+        "split": "train",
+        "count": 346
+      },
+      {
+        "role": "A",
+        "label": 0,
+        "ecosystem": "npm",
+        "source_kind": "n3_random",
+        "split": "val",
+        "count": 78
+      },
+      {
+        "role": "A",
+        "label": 0,
+        "ecosystem": "npm",
+        "source_kind": "n4_recent",
+        "split": "stress",
+        "count": 10
+      },
+      {
+        "role": "A",
+        "label": 1,
+        "ecosystem": "pypi",
+        "source_kind": "probe",
+        "split": "test",
+        "count": 4
+      },
+      {
+        "role": "A",
+        "label": 1,
+        "ecosystem": "pypi",
+        "source_kind": "probe",
+        "split": "train",
+        "count": 16
+      },
+      {
+        "role": "A",
+        "label": 1,
+        "ecosystem": "pypi",
+        "source_kind": "probe",
+        "split": "val",
+        "count": 4
+      },
+      {
+        "role": "A",
+        "label": 0,
+        "ecosystem": "pypi",
+        "source_kind": "n1_llm_resolving",
+        "split": "test",
+        "count": 18
+      },
+      {
+        "role": "A",
+        "label": 0,
+        "ecosystem": "pypi",
+        "source_kind": "n1_llm_resolving",
+        "split": "train",
+        "count": 116
+      },
+      {
+        "role": "A",
+        "label": 0,
+        "ecosystem": "pypi",
+        "source_kind": "n1_llm_resolving",
+        "split": "val",
+        "count": 28
+      },
+      {
+        "role": "A",
+        "label": 0,
+        "ecosystem": "pypi",
+        "source_kind": "n2_popular",
+        "split": "test",
+        "count": 65
+      },
+      {
+        "role": "A",
+        "label": 0,
+        "ecosystem": "pypi",
+        "source_kind": "n2_popular",
+        "split": "train",
+        "count": 301
+      },
+      {
+        "role": "A",
+        "label": 0,
+        "ecosystem": "pypi",
+        "source_kind": "n2_popular",
+        "split": "val",
+        "count": 64
+      },
+      {
+        "role": "A",
+        "label": 0,
+        "ecosystem": "pypi",
+        "source_kind": "n3_random",
+        "split": "test",
+        "count": 81
+      },
+      {
+        "role": "A",
+        "label": 0,
+        "ecosystem": "pypi",
+        "source_kind": "n3_random",
+        "split": "train",
+        "count": 347
+      },
+      {
+        "role": "A",
+        "label": 0,
+        "ecosystem": "pypi",
+        "source_kind": "n3_random",
+        "split": "val",
+        "count": 72
+      },
+      {
+        "role": "A",
+        "label": 0,
+        "ecosystem": "pypi",
+        "source_kind": "n4_recent",
+        "split": "stress",
+        "count": 39
+      }
+    ],
+    "source_availability": {
+      "n1_llm_resolving": {
+        "available": true,
+        "count": 229,
+        "ecosystem": null,
+        "error": null,
+        "limitation": null,
+        "source_kind": "n1_llm_resolving",
+        "url": "sqlite://probe_observations?resolution_at_probe=resolves",
+        "verified_at": "2026-12-14T07:03:03Z"
+      },
+      "n2_popular_npm": {
+        "available": true,
+        "count": 500,
+        "ecosystem": "npm",
+        "error": null,
+        "limitation": "npm /-/v1/search requires 2-64 char `text` queries (empty text returns HTTP 400); popular candidates are aggregated across broad topic terms and ranked by monthly downloads.",
+        "source_kind": "n2_popular",
+        "url": "https://registry.npmjs.org/-/v1/search",
+        "verified_at": "2026-12-14T07:03:05Z"
+      },
+      "n2_popular_pypi": {
+        "available": true,
+        "count": 500,
+        "ecosystem": "pypi",
+        "error": null,
+        "limitation": "Covers top downloaded packages over the past 30 days (ClickHouse BigQuery mirror).",
+        "source_kind": "n2_popular",
+        "url": "https://hugovk.dev/top-pypi-packages/top-pypi-packages-30-days.min.json",
+        "verified_at": "2026-12-14T07:03:03Z"
+      },
+      "n3_random_npm": {
+        "available": true,
+        "count": 500,
+        "ecosystem": "npm",
+        "error": null,
+        "limitation": "Prefix-based sampling via replicate.npmjs.com/_all_docs avoids downloading 124 MB all-the-package-names JSON; uniform only across sampled key prefixes.",
+        "source_kind": "n3_random",
+        "url": "https://replicate.npmjs.com/_all_docs",
+        "verified_at": "2026-12-14T07:06:28Z"
+      },
+      "n3_random_pypi": {
+        "available": true,
+        "count": 500,
+        "ecosystem": "pypi",
+        "error": null,
+        "limitation": "Downloads full PEP 691 simple index (~10.4 MB) before deterministic sampling.",
+        "source_kind": "n3_random",
+        "url": "https://pypi.org/simple/",
+        "verified_at": "2026-12-14T07:03:10Z"
+      },
+      "n4_recent_npm": {
+        "available": true,
+        "count": 10,
+        "ecosystem": "npm",
+        "error": null,
+        "limitation": "npm has no dedicated new-packages RSS feed; replicate.npmjs.com/_changes includes updates, requiring rev '1-*' filtering and time.created verification (A33: report PyPI-only if unavailable).",
+        "source_kind": "n4_recent",
+        "url": "https://replicate.npmjs.com/_changes",
+        "verified_at": "2026-12-14T07:06:35Z"
+      },
+      "n4_recent_pypi": {
+        "available": true,
+        "count": 39,
+        "ecosystem": "pypi",
+        "error": null,
+        "limitation": "PyPI RSS packages.xml exposes only the latest ~40-100 newly created packages per fetch (not a 90-day archive); collect repeatedly if larger N4 is required.",
+        "source_kind": "n4_recent",
+        "url": "https://pypi.org/rss/packages.xml",
+        "verified_at": "2026-12-14T07:06:35Z"
+      },
+      "probe": {
+        "available": true,
+        "count": 39,
+        "ecosystem": null,
+        "error": null,
+        "limitation": "Requires completed probe runs; positives must still pass A31 freeze check.",
+        "source_kind": "probe",
+        "url": "sqlite://probe_observations?resolution_at_probe=not_found",
+        "verified_at": "2026-12-14T07:02:42Z"
+      }
+    }
+  },
+  "results_json_crosscheck": {
+    "present": true,
+    "path": "C:\\Users\\admin\\Desktop\\falcon\\research\\outputs\\results.json",
+    "snapshot_sha256_match": true,
+    "strata_match": true,
+    "dropped_by_a31_match": true
+  }
+}

@@ -6,6 +6,13 @@ __pycache__/
 build/
 dist/
 var/
+.venv/
+.env
+.env.*
+*.log
+*.db
+*.db-wal
+*.db-shm
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/

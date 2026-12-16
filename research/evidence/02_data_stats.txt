@@ -1,0 +1,49 @@
+Timestamp (Local): 2026-12-16T06:33:50+05:30
+Timestamp (UTC):   2026-12-16T01:03:50Z
+Git Commit:        1a269ed96a1db96f534127d58a5fa047ae4bbb62
+==============================================================================
+$ python -m falcon.cli.main data stats
+[exit_code=0]
+=== PILOT DATASET (min_stratum_size=10, smallest_stratum=15, protocol=5-fold_StratifiedGroupKFold) ===
+Snapshot: falcon-20261214T070640Z-6a1aa5c6 (id=1, created_at=2026-12-14T07:06:40Z)
+Rows: 2237 | Seed: 42 | SHA-256: 6a1aa5c6e8d7bf7e8e9728c2184491783a6cf25ccc00a4bcefc47aa90d812c06
+include_b_ref: False | dropped_by_a31: 0 (unavailable: 0)
+Core strata: {'npm:0': 1057, 'npm:1': 15, 'pypi:0': 1092, 'pypi:1': 24}
+
+Role A counts (ecosystem | split | label | source_kind | count):
+  npm   test   label=1 probe              2
+  npm   train  label=1 probe              11
+  npm   val    label=1 probe              2
+  npm   stress label=0 n4_recent          10
+  npm   test   label=0 n1_llm_resolving   10
+  npm   test   label=0 n2_popular         73
+  npm   test   label=0 n3_random          76
+  npm   train  label=0 n1_llm_resolving   47
+  npm   train  label=0 n2_popular         346
+  npm   train  label=0 n3_random          346
+  npm   val    label=0 n1_llm_resolving   10
+  npm   val    label=0 n2_popular         71
+  npm   val    label=0 n3_random          78
+  pypi  test   label=1 probe              4
+  pypi  train  label=1 probe              16
+  pypi  val    label=1 probe              4
+  pypi  stress label=0 n4_recent          39
+  pypi  test   label=0 n1_llm_resolving   18
+  pypi  test   label=0 n2_popular         65
+  pypi  test   label=0 n3_random          81
+  pypi  train  label=0 n1_llm_resolving   116
+  pypi  train  label=0 n2_popular         301
+  pypi  train  label=0 n3_random          347
+  pypi  val    label=0 n1_llm_resolving   28
+  pypi  val    label=0 n2_popular         64
+  pypi  val    label=0 n3_random          72
+
+Source availability:
+  n1_llm_resolving       available=True count=229
+  n2_popular_npm         available=True count=500
+  n2_popular_pypi        available=True count=500
+  n3_random_npm          available=True count=500
+  n3_random_pypi         available=True count=500
+  n4_recent_npm          available=True count=10
+  n4_recent_pypi         available=True count=39
+  probe                  available=True count=39

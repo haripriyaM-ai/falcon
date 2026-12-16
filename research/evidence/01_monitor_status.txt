@@ -1,0 +1,43 @@
+Timestamp (Local): 2026-12-16T06:33:45+05:30
+Timestamp (UTC):   2026-12-16T01:03:45Z
+Git Commit:        1a269ed96a1db96f534127d58a5fa047ae4bbb62
+==============================================================================
+$ python -m falcon.cli.main monitor status
+[exit_code=0]
+=== Falcon Monitoring Status ===
+
+Configured LLM sources:
+  - gemini: model=gemini-3.8-flash (kind=commercial, provider=google, base_url=https://generativelanguage.googleapis.com/v1beta/openai/)
+  - gemma: model=gemma-2-9b-it (kind=open_source, provider=google, base_url=https://generativelanguage.googleapis.com/v1beta/openai/)
+  - gemini-flash-lite: model=gemini-3.1-flash-lite-preview (kind=commercial, provider=google, base_url=https://generativelanguage.googleapis.com/v1beta/openai/)
+  - gemini-38-flash: model=gemini-3.8-flash (kind=commercial, provider=google, base_url=https://generativelanguage.googleapis.com/v1beta/openai/)
+  - gemini-31-lite: model=gemini-3.1-flash-lite-preview (kind=commercial, provider=google, base_url=https://generativelanguage.googleapis.com/v1beta/openai/)
+  - ollama-llama32-3b: model=llama3.2:3b (kind=open_source, provider=ollama, base_url=http://localhost:11434/v1)
+  - ollama-qwen25-3b: model=qwen2.5:3b (kind=open_source, provider=ollama, base_url=http://localhost:11434/v1)
+  - ollama-llama32-1b: model=llama3.2:1b (kind=open_source, provider=ollama, base_url=http://localhost:11434/v1)
+  - ollama-qwen25-15b: model=qwen2.5:1.5b (kind=open_source, provider=ollama, base_url=http://localhost:11434/v1)
+
+Last probe runs:
+  - gemini (npm) [model: gemini-3.8-flash]: failed (0/5 succeeded) [error: LLM request to model 'gemini-3.8-flash' failed after 1 retry: ConnectError ([Errno 11001] getaddrinfo failed)] [2026-10-28T09:34:23Z]
+  - gemini (pypi) [model: gemini-3.8-flash]: failed (0/5 succeeded) [error: LLM request to model 'gemini-3.8-flash' failed after 1 retry: ConnectError ([Errno 11001] getaddrinfo failed)] [2026-10-28T09:34:15Z]
+  - gemini-31-lite (npm) [model: gemini-3.1-flash-lite-preview]: completed (5/5 succeeded) [2026-10-29T13:26:39Z]
+  - gemini-31-lite (pypi) [model: gemini-3.1-flash-lite-preview]: partial (199/200 succeeded) [error: 'Unexpected error for model 'gemini-3.1-flash-lite-preview': RemoteProtocolError (Server disconnected without sending a response.)'] [2026-12-13T18:05:28Z]
+  - gemini-38-flash (pypi) [model: gemini-3.8-flash]: partial (2/5 succeeded) [error: 3x 'LLM request to 'gemini-3.8-flash' failed with HTTP 429 after 5 retries: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.'] [2026-10-29T13:00:52Z]
+  - gemini-flash-lite (npm) [model: gemini-3.1-flash-lite-preview]: partial (1/5 succeeded) [error: LLM request to 'gemini-3.1-flash-lite-preview' failed with HTTP 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.] [2026-10-28T15:46:42Z]
+  - gemini-flash-lite (pypi) [model: gemini-3.1-flash-lite-preview]: failed (0/5 succeeded) [error: LLM request to 'gemini-3.1-flash-lite-preview' failed with HTTP 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.] [2026-10-28T15:40:43Z]
+  - gemma (npm) [model: gemma-2-9b-it]: failed (0/5 succeeded) [2026-10-26T07:45:14Z]
+  - gemma (pypi) [model: gemma-2-9b-it]: failed (0/5 succeeded) [2026-10-26T07:39:14Z]
+  - ollama-llama32-1b (npm) [model: llama3.2:1b]: completed (200/200 succeeded) [2026-12-14T05:38:40Z]
+  - ollama-llama32-1b (pypi) [model: llama3.2:1b]: completed (200/200 succeeded) [2026-12-14T04:38:46Z]
+  - ollama-llama32-3b (pypi) [model: llama3.2:3b]: completed (1/1 succeeded) [2026-12-10T11:49:14Z]
+  - ollama-qwen25-15b (pypi) [model: qwen2.5:1.5b]: completed (5/5 succeeded) [2026-12-10T13:41:43Z]
+
+Watchlist counts:
+  Watching:   0
+  Registered: 0
+  Dismissed:  0
+  Total:      0
+
+Alerts:
+  (none)

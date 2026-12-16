@@ -1,0 +1,182 @@
+Timestamp (Local): 2026-12-16T06:34:04+05:30
+Timestamp (UTC):   2026-12-16T01:04:04Z
+Git Commit:        1a269ed96a1db96f534127d58a5fa047ae4bbb62
+==============================================================================
+$ git log --oneline --stat -20
+[exit_code=0]
+1a269ed research: add DB paper facts computation script and outputs
+ research/06_paper_facts.py         |  540 +++++++++++++++
+ research/paper_material/FACTS.md   |  114 ++++
+ research/paper_material/facts.json | 1299 ++++++++++++++++++++++++++++++++++++
+ tests/unit/test_paper_facts.py     |  127 ++++
+ 4 files changed, 2080 insertions(+)
+c14771f docs: add root README and complete .gitignore rules
+ .gitignore |  7 ++++++
+ README.md  | 85 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 92 insertions(+)
+13d1f6e R3-R6: add executed notebook, results summary, live CLI demo, and reproducibility docs
+ IMPLEMENTATION_PLAN.md                            |    10 +-
+ research/05_demo.py                               |   211 +
+ research/README.md                                |    59 +
+ research/RESULTS_SUMMARY.md                       |    72 +
+ research/RUN_LOG.md                               |    95 +
+ research/build_notebook.py                        |   994 ++
+ research/falcon_experiment.ipynb                  |  4926 ++++++++
+ research/outputs/audit.csv                        |     4 +-
+ research/outputs/audit.json                       |    93 +-
+ research/outputs/demo_results.json                |   170 +
+ research/outputs/demo_transcript.txt              |    79 +
+ research/outputs/falcon_experiment.html           | 12014 ++++++++++++++++++++
+ research/outputs/fig_ablation.png                 |   Bin 0 -> 101851 bytes
+ research/outputs/fig_calibration.png              |   Bin 0 -> 294213 bytes
+ research/outputs/fig_confusion_matrix.png         |   Bin 0 -> 90771 bytes
+ research/outputs/fig_pr_curve.png                 |   Bin 0 -> 315054 bytes
+ research/outputs/fig_roc_curve.png                |   Bin 0 -> 331895 bytes
+ research/outputs/fig_score_distribution.png       |   Bin 0 -> 150885 bytes
+ research/outputs/results.json                     |  5647 +++++++++
+ research/outputs/table_ablations.csv              |     9 +
+ research/outputs/table_ablations.tex              |    17 +
+ research/outputs/table_baseline_comparison.csv    |    73 +
+ research/outputs/table_baseline_comparison.tex    |    81 +
+ research/outputs/table_dataset_counts.csv         |    27 +
+ research/outputs/table_dataset_counts.tex         |    35 +
+ research/outputs/table_error_analysis_fn.csv      |    16 +
+ research/outputs/table_error_analysis_fn.tex      |    24 +
+ research/outputs/table_error_analysis_fp.csv      |    16 +
+ research/outputs/table_error_analysis_fp.tex      |    24 +
+ research/outputs/table_examples_per_class.csv     |    21 +
+ research/outputs/table_examples_per_class.tex     |    29 +
+ research/outputs/table_hard_slice_n1.csv          |    31 +
+ research/outputs/table_hard_slice_n1.tex          |    39 +
+ research/outputs/table_oof_results.csv            |    37 +
+ research/outputs/table_oof_results.tex            |    45 +
+ research/outputs/table_probe_source_breakdown.csv |    20 +
+ research/outputs/table_probe_source_breakdown.tex |    28 +
+ research/outputs/table_r5_cli_demo.csv            |    13 +
+ research/outputs/table_r5_cli_demo.tex            |    21 +
+ research/outputs/table_stress_n4.csv              |     4 +
+ research/outputs/table_stress_n4.tex              |    12 +
+ research/outputs/table_top_ngrams.csv             |    16 +
+ research/outputs/table_top_ngrams.tex             |    24 +
+ research/outputs/table_val_model_selection.csv    |     7 +
+ research/outputs/table_val_model_selection.tex    |    15 +
+ 45 files changed, 24998 insertions(+), 60 deletions(-)
+4749cf7 R2: implement name features, baselines, pilot CV, and Model A artifacts
+ pyproject.toml                           |     13 +
+ research/02_run_r2.py                    |    247 +
+ research/outputs/r2_experiment_full.json | 103440 ++++++++++++++++++++++++++++
+ src/falcon/models/experiment_a.py        |   1291 +
+ src/falcon/models/features_a.py          |    371 +
+ src/falcon/models/services.py            |    110 +-
+ tests/unit/test_model_a_r2.py            |    268 +
+ tests/unit/test_model_services.py        |      8 +-
+ 8 files changed, 105732 insertions(+), 16 deletions(-)
+06c1e12 R1: implement P6-T3/T4/T5 dataset build, pilot splits, and stats
+ research/01_dataset_stats.py                 | 105 +++++
+ research/outputs/dataset_stats.csv           |  34 ++
+ research/outputs/dataset_stats.json          | 597 +++++++++++++++++++++++++
+ research/outputs/fig_dataset_composition.png | Bin 0 -> 137528 bytes
+ src/falcon/cli/main.py                       | 184 ++++++++
+ src/falcon/config.py                         |  42 ++
+ src/falcon/data/build.py                     | 633 +++++++++++++++++++++++++++
+ src/falcon/data/sources.py                   | 135 +++++-
+ src/falcon/data/splits.py                    | 313 +++++++++++++
+ tests/unit/test_data_build_and_splits.py     | 382 ++++++++++++++++
+ 10 files changed, 2403 insertions(+), 22 deletions(-)
+edf73b2 R0: add readiness audit script, config, and monitor --repeat option
+ research/00_audit.py           | 352 +++++++++++++++++++++++++++++++++++++++++
+ research/config.json           |  22 +++
+ research/outputs/audit.csv     |  13 ++
+ research/outputs/audit.json    | 330 ++++++++++++++++++++++++++++++++++++++
+ src/falcon/cli/main.py         |  33 ++--
+ tests/unit/test_cli_monitor.py |  81 ++++++++++
+ 6 files changed, 818 insertions(+), 13 deletions(-)
+c17d842 monitor: add optional --max-tokens option and record in probe_runs
+ BACKEND_SCHEMA.md                                  |  4 +-
+ src/falcon/cli/main.py                             |  7 +++
+ src/falcon/monitor/llm_clients.py                  | 16 +++++--
+ src/falcon/monitor/probe.py                        | 14 +++++-
+ .../migrations/005_probe_runs_max_tokens.sql       |  3 ++
+ src/falcon/storage/models.py                       |  1 +
+ src/falcon/storage/repositories.py                 | 12 ++---
+ tests/unit/test_cli_monitor.py                     | 49 ++++++++++++++++++++
+ tests/unit/test_llm_clients.py                     | 30 +++++++++++++
+ tests/unit/test_probe.py                           | 52 ++++++++++++++++++++++
+ tests/unit/test_storage.py                         | 23 +++++++++-
+ 11 files changed, 198 insertions(+), 13 deletions(-)
+362b16f P6-T2: implement falcon data import for external positive lists
+ IMPLEMENTATION_PLAN.md             |   2 +-
+ src/falcon/cli/main.py             | 118 ++++++++++
+ src/falcon/data/external_import.py | 447 +++++++++++++++++++++++++++++++++++++
+ src/falcon/data/sources.py         | 115 ++++++----
+ tests/unit/test_data_import.py     | 210 +++++++++++++++++
+ 5 files changed, 847 insertions(+), 45 deletions(-)
+25e25d2 P6-T1: verify dataset source URLs and implement data/sources.py
+ IMPLEMENTATION_PLAN.md          |    2 +-
+ falcon.toml.example             |   17 +
+ src/falcon/config.py            |   47 ++
+ src/falcon/data/__init__.py     |    1 +
+ src/falcon/data/sources.py      | 1332 +++++++++++++++++++++++++++++++++++++++
+ tests/unit/test_config.py       |   17 +
+ tests/unit/test_data_sources.py |  402 ++++++++++++
+ 7 files changed, 1817 insertions(+), 1 deletion(-)
+6ed22a8 test(cli): patch falcon.cli.main.run_check in test_cli_check_model_missing_error
+ tests/unit/test_cli_check.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+6fdc3fa fix(monitor): support ecosystem prompt selection and rstrip base_url
+ src/falcon/cli/main.py            | 15 +++++++++++++++
+ src/falcon/monitor/llm_clients.py |  3 ++-
+ 2 files changed, 17 insertions(+), 1 deletion(-)
+f25dcf9 P5-fix: error reporting, retry backoff, model provenance, and source registration protection
+ BACKEND_SCHEMA.md                                  |   7 +-
+ src/falcon/cli/main.py                             |  68 ++++++-
+ src/falcon/monitor/llm_clients.py                  | 201 +++++++++++++--------
+ src/falcon/monitor/probe.py                        | 179 ++++++++++++------
+ src/falcon/monitor/watchlist.py                    |  44 ++++-
+ .../migrations/004_probe_runs_model_id_used.sql    |   9 +
+ src/falcon/storage/models.py                       |   1 +
+ src/falcon/storage/repositories.py                 |  23 ++-
+ tests/unit/test_cli_monitor.py                     |  61 ++++++-
+ tests/unit/test_llm_clients.py                     |  65 ++++++-
+ tests/unit/test_probe.py                           |  85 +++++++++
+ tests/unit/test_storage.py                         |   4 +-
+ 12 files changed, 591 insertions(+), 156 deletions(-)
+fa44a12 fix(monitor): support variant source handles and prefix API key fallback
+ src/falcon/monitor/llm_clients.py | 5 +++++
+ tests/unit/test_llm_clients.py    | 1 +
+ 2 files changed, 6 insertions(+)
+99380a6 fix(monitor): handle list-wrapped error responses and strip quotes from API keys
+ src/falcon/monitor/llm_clients.py | 30 ++++++++++++++++++++++--------
+ tests/unit/test_llm_clients.py    | 24 ++++++++++++++++++++++++
+ 2 files changed, 46 insertions(+), 8 deletions(-)
+919309f fix(monitor): surface LLM error messages, support model override and source updates
+ src/falcon/cli/main.py             | 71 ++++++++++++++++++++++++++++++++++++--
+ src/falcon/monitor/llm_clients.py  | 36 +++++++++++++++----
+ src/falcon/monitor/probe.py        | 15 ++++++--
+ src/falcon/monitor/watchlist.py    |  4 ++-
+ src/falcon/storage/repositories.py | 39 +++++++++++++++++++++
+ tests/unit/test_cli_monitor.py     | 53 ++++++++++++++++++++++++++++
+ tests/unit/test_llm_clients.py     | 24 +++++++++++++
+ tests/unit/test_probe.py           | 31 +++++++++++++++++
+ tests/unit/test_repositories.py    |  7 ++++
+ 9 files changed, 269 insertions(+), 11 deletions(-)
+ecdb5c1 docs: mark phase P5 complete in IMPLEMENTATION_PLAN.md
+ IMPLEMENTATION_PLAN.md | 12 ++++++------
+ 1 file changed, 6 insertions(+), 6 deletions(-)
+c4d4681 tests: account for migration 003 in migration count and llm_sources count
+ tests/unit/test_repositories.py | 3 ++-
+ tests/unit/test_storage.py      | 4 ++--
+ 2 files changed, 4 insertions(+), 3 deletions(-)
+ab7180e P5-T6: monitor CLI commands and seeded LLM sources
+ src/falcon/cli/main.py                             | 212 +++++++++++++++++++++
+ .../storage/migrations/003_seed_llm_sources.sql    |  10 +
+ tests/unit/test_cli_monitor.py                     | 153 +++++++++++++++
+ 3 files changed, 375 insertions(+)
+078c5c5 P5-T5: watchlist promotion, dismissal, and status
+ src/falcon/monitor/watchlist.py | 208 +++++++++++++++++++++++++++++
+ tests/unit/test_watchlist.py    | 285 ++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 493 insertions(+)
+67c47df P5-T4: proactive monitor run orchestrator
+ src/falcon/monitor/probe.py | 258 +++++++++++++++++++++++++++++++++++++++++++
+ tests/unit/test_probe.py    | 264 ++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 522 insertions(+)

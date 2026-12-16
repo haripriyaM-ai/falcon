@@ -4,11 +4,27 @@ This directory contains the reproducible **Model A Hallucination-Likelihood** pi
 
 ## Prerequisites
 - Python `>= 3.11` (verified on Python `3.13.7`)
-- Install core + ML + notebook dependencies:
+- Install core, ML, dev, and notebook dependencies (**note:** `pip install -e ".[dev]"` alone omits `joblib` / `scikit-learn` / `pandas` / `rapidfuzz` in `[ml]`, which causes `falcon.models.services`, CLI/pipeline imports, and 11 offline test modules to fail with `ModuleNotFoundError: No module named 'joblib'`):
   ```bash
-  pip install -e ".[ml,dev]" matplotlib nbconvert
+  pip install -e ".[ml,dev]" matplotlib nbconvert jupyter_client ipykernel
   ```
 - Existing SQLite snapshot database at `var/falcon.db` (configured in `research/config.json`).
+
+## Clean-Clone Behavior (Important)
+Because `.gitignore` excludes `var/`, `*.db`, and `/models/`, a fresh clone of `https://github.com/haripriyaM-ai/falcon.git` contains the exported metrics/tables (`research/outputs/`) **without** `var/falcon.db` or `models/a/<version>/`.
+
+- **Offline tests (`pip install -e ".[ml,dev]"`):** run cleanly out-of-the-box (`pytest -m "not live" -q`).
+- **Executing the notebook immediately after cloning:** fails in Cell 1 (`load_snapshot_samples(engine)`) with `ValueError: No dataset snapshot found in database.` because `var/falcon.db` is not in Git.
+- **How to run `falcon_experiment.ipynb` on a clean clone:**
+  1. Supply a copy of the snapshot database at `var/falcon.db` (from an archived release backup), **or** rebuild a new DB from scratch following Steps R0–R5 below (which requires live LLM/Ollama access and registry network access and will create new probe data rather than the exact `n = 2,237` pilot rows).
+  2. Register the clean virtual environment's kernel so `nbconvert` does not pick up a global kernel:
+     ```bash
+     python -m ipykernel install --user --name falcon_cleancheck --display-name falcon_cleancheck
+     ```
+  3. Execute to a temporary directory without overwriting `research/outputs/`:
+     ```bash
+     python -m jupyter nbconvert --to notebook --execute research/falcon_experiment.ipynb --ExecutePreprocessor.kernel_name=falcon_cleancheck --ExecutePreprocessor.timeout=120 --output-dir _nb_out
+     ```
 
 ## Reproducing from a Clean DB Snapshot (Steps R0–R5)
 

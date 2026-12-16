@@ -1,0 +1,19 @@
+Timestamp (Local): 2026-12-16T06:39:32+05:30
+Timestamp (UTC):   2026-12-16T01:09:32Z
+Git Commit:        1a269ed96a1db96f534127d58a5fa047ae4bbb62
+==============================================================================
+$ python -m pytest -m "not live" -q
+[exit_code=0]
+........................................................................ [ 30%]
+........................................................................ [ 61%]
+........................................................................ [ 91%]
+...................                                                      [100%]
+============================== warnings summary ===============================
+tests/unit/test_api.py::test_check_endpoint_invalid_identifier_returns_422
+tests/unit/test_api.py::test_check_endpoint_unsupported_ecosystem_returns_422
+tests/unit/test_api.py::test_batch_check_limit_exceeded
+  C:\Users\admin\AppData\Roaming\Python\Python313\site-packages\starlette\_exception_handler.py:59: DeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    response = await handler(conn, exc)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+235 passed, 2 deselected, 3 warnings in 69.76s (0:01:09)

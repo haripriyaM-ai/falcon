@@ -1,0 +1,41 @@
+Timestamp (Local): 2026-12-16T06:33:57+05:30
+Timestamp (UTC):   2026-12-16T01:03:57Z
+Git Commit:        1a269ed96a1db96f534127d58a5fa047ae4bbb62
+==============================================================================
+$ python research/00_audit.py
+[exit_code=2]
+=== Falcon R0 Data Readiness Audit ===
+DB: C:\Users\admin\Desktop\falcon\var\falcon.db
+Included sources: gemini-38-flash, gemini-31-lite, ollama-llama32-3b, ollama-qwen25-3b, ollama-llama32-1b, ollama-qwen25-15b
+Excluded sources: gemini, gemma, gemini-flash-lite
+
+Ecosystem Source               Succ/Fail  Distinct Resolves NotFound Unavail NF>=1run
+-------------------------------------------------------------------------------------
+pypi     gemini-38-flash      1/1               3        3        0       1        0
+pypi     gemini-31-lite       2/0             119      118        1       1        1
+pypi     ollama-llama32-3b    1/0               1        1        0       0        0
+pypi     ollama-qwen25-3b     0/0               0        0        0       0        0
+pypi     ollama-llama32-1b    2/0             100       77       23       0       23
+pypi     ollama-qwen25-15b    1/0               3        3        0       0        0
+npm      gemini-38-flash      0/0               0        0        0       0        0
+npm      gemini-31-lite       1/0               9        9        0       0        0
+npm      ollama-llama32-3b    0/0               0        0        0       0        0
+npm      ollama-qwen25-3b     0/0               0        0        0       0        0
+npm      ollama-llama32-1b    1/0              83       64       15       4       15
+npm      ollama-qwen25-15b    0/0               0        0        0       0        0
+
+--- Pooled Totals Across Included Sources ---
+[pypi] distinct=186, resolves(N1)=162, not_found(>=1 run)=24, latest_not_found=24, staged_external=0
+[npm] distinct=86, resolves(N1)=67, not_found(>=1 run)=15, latest_not_found=15, staged_external=0
+
+Saved: C:\Users\admin\Desktop\falcon\research\outputs\audit.json
+Saved: C:\Users\admin\Desktop\falcon\research\outputs\audit.csv
+
+STOP: Dataset stratum threshold not met (min_stratum_size = 20, Rule 5 / A45).
+  - npm label=1: have 15, need 20 -> shortfall = 5
+
+What to run to close positive (label=1) shortfalls:
+  1) High-temperature / repeated runs on weaker open models or Lite models:
+     falcon monitor run --source <source> --ecosystem <eco> --temperature 1.0 --repeat 3 --max-tokens 500 --timeout 120
+  2) Or import an external verified positive list if available:
+     falcon data import --source external --file <FILE>

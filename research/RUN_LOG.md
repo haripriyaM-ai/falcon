@@ -87,9 +87,21 @@ fastapi==0.128.0
 5. **R5 — Live CLI End-to-End Check Demo:**
    - `2026-12-15T17:06:45Z` (initial) & `2026-12-15T17:27Z` (fixed JSON parser): `python research/05_demo.py` -> ran `falcon check <name> -e <eco> --no-cache` and `--json` across 12 real packages from snapshot `id=1`, saving `demo_transcript.txt` and `demo_results.json`
 
-6. **R3 & R4 — Experiment Notebook Execution, Figures, Tables & Results Summary:**
+6. **R3 & R4 — Experiment Notebook Execution, Figures, Tables & Results Summary (`13d1f6e`):**
    - `2026-12-15T17:23Z`–`17:25Z` (and re-run after R5 parser fix): `python research/build_notebook.py`
    - `jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=120 research/falcon_experiment.ipynb`
    - `jupyter nbconvert --to html research/falcon_experiment.ipynb --output-dir research/outputs`
    - Wrote `research/outputs/results.json`, 7 PNG figures at 300 dpi, 12 CSV+LaTeX tables, and `research/RESULTS_SUMMARY.md`
+
+7. **Post-R6 Paper Facts, Evidence Pack, IEEE Figures & Clean-Clone Release Check (`2026-12-16`):**
+   - **GitHub Repository URL:** `https://github.com/haripriyaM-ai/falcon` (`https://github.com/haripriyaM-ai/falcon.git`)
+   - **Initial GitHub Release Commit / Tag:** `c14771ff03f18f7ea6dfe71e6e259e91059a335a` (`v0.1-pilot`)
+   - `2026-12-16T01:00:38Z` (`1a269ed96a1db96f534127d58a5fa047ae4bbb62`): `python research/06_paper_facts.py` -> verified `research/outputs/results.json` match and wrote `research/paper_material/{facts.json,FACTS.md}`
+   - `2026-12-16T01:03Z`–`01:10Z` (`1a269ed`): captured raw evidence transcripts `research/evidence/01_monitor_status.txt` .. `07_git_log.txt` and `research/evidence/INDEX.md`
+   - `2026-12-16T09:59Z`: `python research/07_ieee_figures.py` -> rendered 3.50 in (`1col`) and 7.16 in (`2col`) 600 dpi PNG + PDF figures, pipeline architecture SVG/PDF/PNG, `CAPTIONS.md`, and `contact_sheet.png` in `research/outputs/ieee/`
+   - `2026-12-16T10:06Z`–`10:28Z`: Clean-clone check in `C:\Users\admin\Desktop\falcon_cleancheck` (cloned `https://github.com/haripriyaM-ai/falcon.git` at `c14771f`, fresh Python `3.13.7` `.venv`):
+     - `pip install -e ".[dev]"` alone failed collection on 11 test modules (`ModuleNotFoundError: No module named 'joblib'`); `pip install -e ".[ml,dev]"` passed `234 passed, 2 deselected`, `ruff check .` passed, and `mypy src/falcon` passed (43 files).
+     - Bare `nbconvert --execute` failed in Cell 1 (`ValueError: No dataset snapshot found in database.`) because `var/falcon.db` is gitignored.
+     - With a local read-only backup copy of `var/falcon.db` and `falcon_cleancheck` venv kernel, `python -m jupyter nbconvert --to notebook --execute research/falcon_experiment.ipynb --ExecutePreprocessor.kernel_name=falcon_cleancheck --ExecutePreprocessor.timeout=120 --output-dir _nb_out` succeeded cleanly (`exit_code=0`) with zero numeric differences vs. `research/outputs/results.json` and `research/RESULTS_SUMMARY.md`.
+   - `2026-12-16T10:29Z`: Final release-check commit on `master` updates `research/README.md`, `research/RUN_LOG.md`, and adds the evidence pack and IEEE figure scripts/outputs without modifying existing experiment results.
 

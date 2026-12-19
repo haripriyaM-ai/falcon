@@ -1,0 +1,20 @@
+\begin{table*}[!t]
+\centering
+\small
+\caption{PILOT DATASET: Feature-Group Ablations on Pooled 5-Fold Pilot CV (Reference Full A2, $n=2,188$, $n_{\text{pos}}=39$).}
+\label{tab:ablations}
+\begin{tabular}{l l r r r r c c}
+\toprule
+Ablation & Description & PR-AUC & $\Delta$PR-AUC & ROC-AUC & $\Delta$ROC-AUC & Brier (exact) & PR-AUC (95\% CI) \\
+\midrule
+\texttt{full\_selected} & Full A2 & 0.020 & +0.000 & 0.494 & +0.000 & 0.018 (0.0175) & 0.020 [0.015, 0.032] \\
+\texttt{no\_ngrams} & Remove char n-grams / SVD (hand features only) & 0.024 & +0.004 & 0.484 & -0.010 & 0.018 (0.0175) & 0.024 [0.015, 0.076] \\
+\texttt{ngrams\_only} & Remove all hand features (char n-grams only) & 0.030 & +0.010 & 0.597 & +0.103 & 0.017 (0.0175) & 0.030 [0.021, 0.060] \\
+\texttt{no\_length} & Remove name length feature & 0.020 & -0.000 & 0.494 & -0.000 & 0.018 (0.0175) & 0.020 [0.015, 0.031] \\
+\texttt{no\_punctuation\_struct} & Remove structural/punctuation counts (tokens, hyphens, underscores, scope, entropy) & 0.020 & +0.001 & 0.492 & -0.002 & 0.018 (0.0175) & 0.020 [0.015, 0.036] \\
+\texttt{no\_digit\_vowel} & Remove digit count and vowel ratio & 0.020 & +0.000 & 0.487 & -0.007 & 0.018 (0.0175) & 0.020 [0.015, 0.032] \\
+\texttt{no\_nearest\_n2} & Remove train-only nearest-N2 edit distance & 0.020 & +0.000 & 0.484 & -0.010 & 0.018 (0.0175) & 0.020 [0.015, 0.032] \\
+\texttt{no\_token\_stats} & Remove train-only token frequency stats & 0.029 & +0.010 & 0.587 & +0.093 & 0.017 (0.0175) & 0.029 [0.020, 0.067] \\
+\bottomrule
+\end{tabular}
+\end{table*}

@@ -1,0 +1,24 @@
+\begin{table*}[!t]
+\centering
+\small
+\caption{PILOT DATASET: End-to-End Live CLI Check Demo (\texttt{falcon check --no-cache}) on 12 Real Snapshot Packages.}
+\label{tab:r5_cli_demo}
+\begin{tabular}{l l l r l l}
+\toprule
+Bucket & Eco & Package & Exit & Category & One-Line Verdict \\
+\midrule
+test\_positive & pypi & \texttt{concurrent-futures} & 0 & \texttt{NOT\_FOUND\_LOW\_SIGNAL} & LOW (NOT\_FOUND\_LOW\_SIGNAL, score=0.0176, res=not\_found) \\
+test\_positive & pypi & \texttt{glob} & 0 & \texttt{NOT\_FOUND\_LOW\_SIGNAL} & LOW (NOT\_FOUND\_LOW\_SIGNAL, score=0.0176, res=not\_found) \\
+test\_positive & npm & \texttt{istanbul-reporter} & 0 & \texttt{NOT\_FOUND\_LOW\_SIGNAL} & LOW (NOT\_FOUND\_LOW\_SIGNAL, score=0.0176, res=not\_found) \\
+test\_positive & npm & \texttt{node-auth-library} & 0 & \texttt{NOT\_FOUND\_LOW\_SIGNAL} & LOW (NOT\_FOUND\_LOW\_SIGNAL, score=0.0180, res=not\_found) \\
+popular\_real & pypi & \texttt{absl-py} & 30 & \texttt{MODEL\_NOT\_AVAILABLE} & ERROR exit=30 (MODEL\_NOT\_AVAILABLE: No active Model B registered in database) \\
+popular\_real & pypi & \texttt{aiohappyeyeballs} & 30 & \texttt{MODEL\_NOT\_AVAILABLE} & ERROR exit=30 (MODEL\_NOT\_AVAILABLE: No active Model B registered in database) \\
+popular\_real & npm & \texttt{@angular-eslint/utils} & 30 & \texttt{MODEL\_NOT\_AVAILABLE} & ERROR exit=30 (MODEL\_NOT\_AVAILABLE: No active Model B registered in database) \\
+popular\_real & npm & \texttt{@apollo/protobufjs} & 30 & \texttt{MODEL\_NOT\_AVAILABLE} & ERROR exit=30 (MODEL\_NOT\_AVAILABLE: No active Model B registered in database) \\
+n1\_llm\_resolving & pypi & \texttt{biopython} & 30 & \texttt{MODEL\_NOT\_AVAILABLE} & ERROR exit=30 (MODEL\_NOT\_AVAILABLE: No active Model B registered in database) \\
+n1\_llm\_resolving & npm & \texttt{@babel/core} & 30 & \texttt{MODEL\_NOT\_AVAILABLE} & ERROR exit=30 (MODEL\_NOT\_AVAILABLE: No active Model B registered in database) \\
+n4\_recent\_stress & pypi & \texttt{acps-climate-detective} & 30 & \texttt{MODEL\_NOT\_AVAILABLE} & ERROR exit=30 (MODEL\_NOT\_AVAILABLE: No active Model B registered in database) \\
+n4\_recent\_stress & npm & \texttt{@heartlandone/vega-angular-sandbo...} & 30 & \texttt{MODEL\_NOT\_AVAILABLE} & ERROR exit=30 (MODEL\_NOT\_AVAILABLE: No active Model B registered in database) \\
+\bottomrule
+\end{tabular}
+\end{table*}

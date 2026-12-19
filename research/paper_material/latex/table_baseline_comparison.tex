@@ -1,0 +1,48 @@
+\begin{table*}[!t]
+\centering
+\small
+\caption{PILOT DATASET: Out-of-Fold Baseline Comparison of Selected Models vs. B0 and B1 (1,000-Resample Stratified Bootstrap 95\% CI).}
+\label{tab:baseline_comparison}
+\begin{tabular}{l l l r c c}
+\toprule
+Scope & Comparison & Metric & Abs Diff (Rel \%) & 95\% CI & Sig. ($p<0.05$) \\
+\midrule
+Pooled & \texttt{selected\_vs\_B0} & PR-AUC & +0.003 (+15.6\%) & [-0.002, +0.015] & No \\
+Pooled & \texttt{selected\_vs\_B0} & ROC-AUC & +0.015 (+3.1\%) & [-0.085, +0.114] & No \\
+Pooled & \texttt{selected\_vs\_B0} & Brier & +0.000 (+0.0\%) & [-0.000, +0.000] & No \\
+Pooled & \texttt{selected\_vs\_B1} & PR-AUC & +0.003 (+14.7\%) & [-0.008, +0.016] & No \\
+Pooled & \texttt{selected\_vs\_B1} & ROC-AUC & +0.036 (+7.6\%) & [-0.089, +0.160] & No \\
+Pooled & \texttt{selected\_vs\_B1} & Brier & -0.000 (-0.0\%) & [-0.000, +0.000] & No \\
+PyPI & \texttt{selected\_vs\_B0} & PR-AUC & +0.036 (+174.8\%) & [+0.001, +0.162] & Yes \\
+PyPI & \texttt{selected\_vs\_B0} & ROC-AUC & +0.073 (+15.2\%) & [-0.091, +0.253] & No \\
+PyPI & \texttt{selected\_vs\_B0} & Brier & -0.000 (-0.1\%) & [-0.000, +0.000] & No \\
+PyPI & \texttt{selected\_vs\_B1} & PR-AUC & +0.027 (+89.4\%) & [-0.009, +0.139] & No \\
+PyPI & \texttt{selected\_vs\_B1} & ROC-AUC & -0.017 (-3.0\%) & [-0.147, +0.124] & No \\
+PyPI & \texttt{selected\_vs\_B1} & Brier & -0.000 (-0.1\%) & [-0.000, +0.000] & No \\
+npm & \texttt{selected\_vs\_B0} & PR-AUC & +0.072 (+515.1\%) & [+0.015, +0.242] & Yes \\
+npm & \texttt{selected\_vs\_B0} & ROC-AUC & +0.188 (+37.7\%) & [+0.003, +0.382] & Yes \\
+npm & \texttt{selected\_vs\_B0} & Brier & -0.000 (-0.7\%) & [-0.001, +0.001] & No \\
+npm & \texttt{selected\_vs\_B1} & PR-AUC & +0.036 (+71.8\%) & [-0.048, +0.192] & No \\
+npm & \texttt{selected\_vs\_B1} & ROC-AUC & -0.045 (-6.1\%) & [-0.172, +0.077] & No \\
+npm & \texttt{selected\_vs\_B1} & Brier & +0.000 (+0.3\%) & [-0.001, +0.001] & No \\
+SM Pooled & \texttt{selected\_vs\_B0} & PR-AUC & +0.000 (+2.2\%) & [-0.003, +0.010] & No \\
+SM Pooled & \texttt{selected\_vs\_B0} & ROC-AUC & -0.011 (-2.2\%) & [-0.104, +0.089] & No \\
+SM Pooled & \texttt{selected\_vs\_B0} & Brier & +0.000 (+0.1\%) & [-0.000, +0.000] & No \\
+SM Pooled & \texttt{selected\_vs\_B1} & PR-AUC & +0.000 (+0.5\%) & [-0.008, +0.010] & No \\
+SM Pooled & \texttt{selected\_vs\_B1} & ROC-AUC & -0.018 (-3.6\%) & [-0.126, +0.101] & No \\
+SM Pooled & \texttt{selected\_vs\_B1} & Brier & +0.000 (+0.2\%) & [-0.000, +0.000] & No \\
+SM PyPI & \texttt{selected\_vs\_B0} & PR-AUC & -0.001 (-5.8\%) & [-0.005, +0.006] & No \\
+SM PyPI & \texttt{selected\_vs\_B0} & ROC-AUC & -0.023 (-4.7\%) & [-0.165, +0.109] & No \\
+SM PyPI & \texttt{selected\_vs\_B0} & Brier & +0.000 (+0.4\%) & [+0.000, +0.000] & Yes \\
+SM PyPI & \texttt{selected\_vs\_B1} & PR-AUC & -0.006 (-23.7\%) & [-0.053, +0.006] & No \\
+SM PyPI & \texttt{selected\_vs\_B1} & ROC-AUC & +0.018 (+4.1\%) & [-0.114, +0.156] & No \\
+SM PyPI & \texttt{selected\_vs\_B1} & Brier & +0.000 (+0.3\%) & [-0.000, +0.000] & No \\
+SM npm & \texttt{selected\_vs\_B0} & PR-AUC & +0.043 (+307.1\%) & [+0.001, +0.216] & Yes \\
+SM npm & \texttt{selected\_vs\_B0} & ROC-AUC & +0.092 (+18.5\%) & [-0.064, +0.270] & No \\
+SM npm & \texttt{selected\_vs\_B0} & Brier & -0.000 (-0.4\%) & [-0.001, +0.001] & No \\
+SM npm & \texttt{selected\_vs\_B1} & PR-AUC & +0.007 (+13.2\%) & [-0.061, +0.109] & No \\
+SM npm & \texttt{selected\_vs\_B1} & ROC-AUC & -0.148 (-19.9\%) & [-0.302, -0.012] & Yes \\
+SM npm & \texttt{selected\_vs\_B1} & Brier & +0.000 (+0.9\%) & [-0.001, +0.001] & No \\
+\bottomrule
+\end{tabular}
+\end{table*}

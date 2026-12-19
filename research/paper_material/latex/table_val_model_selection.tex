@@ -1,0 +1,18 @@
+\begin{table*}[!t]
+\centering
+\small
+\caption{PILOT DATASET: Mean Inner-Validation PR-AUC Model Selection Across 5-Fold Nested StratifiedGroupKFold.}
+\label{tab:val_model_selection}
+\begin{tabular}{l r r r r r r r c}
+\toprule
+Scope & $n$ & $n_{\text{pos}}$ & B0 & B1 & A0 & A1 & A2 & Selected \\
+\midrule
+Pooled (PyPI + npm) & 2188 & 39 & 0.017 & 0.020 & 0.025 & 0.026 & 0.028 & \textbf{A2} \\
+PyPI Only & 1116 & 24 & 0.021 & 0.033 & 0.033 & 0.033 & 0.032 & \textbf{A1} \\
+npm Only & 1072 & 15 & 0.014 & 0.043 & 0.022 & 0.036 & 0.127 & \textbf{A2} \\
+Source-Matched Pooled & 2184 & 39 & 0.018 & 0.020 & 0.025 & 0.024 & 0.021 & \textbf{A0} \\
+Source-Matched PyPI & 1115 & 24 & 0.021 & 0.028 & 0.034 & 0.031 & 0.026 & \textbf{A0} \\
+Source-Matched npm & 1069 & 15 & 0.014 & 0.042 & 0.020 & 0.021 & 0.110 & \textbf{A2} \\
+\bottomrule
+\end{tabular}
+\end{table*}

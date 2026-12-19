@@ -77,3 +77,27 @@ exit_code=30
 exit_code=30
 [stderr] Error: No active Model B registered in database
 ------------------------------------------------------------------------
+
+# Supplementary CLI Checks (2026-12-19): pip Install Blocking & Offline Outage
+# Database: C:\Users\admin\Desktop\falcon\var\falcon.db
+
+[S1] bucket=pip_wrapper_blocking (online) | $ python -m falcon.cli.main pip install falcon-zzqx-notreal-83721
+exit_code=20
+✔ LOW falcon-zzqx-notreal-83721 (pypi)
+  Explanation: 'falcon-zzqx-notreal-83721' does not exist on PyPI. Its name shows little resemblance to hallucinated names (score 0.02); it may be a typo.
+  Evidence:
+    - No package named 'falcon-zzqx-notreal-83721' on PyPI.
+    - Hallucination-likelihood score 0.018 (dataset-calibrated).
+    - Digit count compared with real packages (above real-name mean, z=+4.95).
+    - Hyphen count compared with real packages (above real-name mean, z=+2.03).
+    - Minimum token frequency compared with real packages (below real-name mean, z=-1.92).
+Blocked: the name does not exist, so nothing was installed. [exit 20]
+------------------------------------------------------------------------
+[S2] bucket=offline_outage (registry unreachable) | $ python -m falcon.cli.main check falcon-zzqx-notreal-83721 -e pypi --no-cache
+exit_code=10
+▲ REVIEW falcon-zzqx-notreal-83721 (pypi)
+  Explanation: Falcon could not gather enough evidence for 'falcon-zzqx-notreal-83721' (registry unreachable). This is not a finding of risk.
+  Evidence:
+    - Registry unreachable
+------------------------------------------------------------------------
+

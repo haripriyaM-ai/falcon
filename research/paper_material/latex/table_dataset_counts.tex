@@ -1,0 +1,22 @@
+\begin{table}[!t]
+\centering
+\small
+\caption{PILOT DATASET: Immutable Snapshot Sample Composition (2,188 core rows + 49 N4 stress rows = 2,237 total).}
+\label{tab:dataset_counts}
+\begin{tabular}{l c l r r r r r}
+\toprule
+Ecosystem & Label & Source Kind & Train & Val & Test & Stress & Total \\
+\midrule
+pypi & 1 & \texttt{probe} & 16 & 4 & 4 & 0 & 24 \\
+pypi & 0 & \texttt{n1\_llm\_resolving} & 116 & 28 & 18 & 0 & 162 \\
+pypi & 0 & \texttt{n2\_popular} & 301 & 64 & 65 & 0 & 430 \\
+pypi & 0 & \texttt{n3\_random} & 347 & 72 & 81 & 0 & 500 \\
+pypi & 0 & \texttt{n4\_recent} & 0 & 0 & 0 & 39 & 39 \\
+npm & 1 & \texttt{probe} & 11 & 2 & 2 & 0 & 15 \\
+npm & 0 & \texttt{n1\_llm\_resolving} & 47 & 10 & 10 & 0 & 67 \\
+npm & 0 & \texttt{n2\_popular} & 346 & 71 & 73 & 0 & 490 \\
+npm & 0 & \texttt{n3\_random} & 346 & 78 & 76 & 0 & 500 \\
+npm & 0 & \texttt{n4\_recent} & 0 & 0 & 0 & 10 & 10 \\
+\bottomrule
+\end{tabular}
+\end{table}
